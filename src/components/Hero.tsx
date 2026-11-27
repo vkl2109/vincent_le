@@ -13,10 +13,10 @@ export function Hero() {
           Vincent Le
         </h1>
       </div>
-      <TextScramble className={styles.role} text="Full stack mobile & web developer" />
+      <TextScramble className={styles.role} text="Full stack & forward deployed developer" />
       <p className={styles.intro}>
-        I build mobile and web apps, from event payments to AI chat. Columbia computer science, with a past life in
-        music and clinical research.
+        I build full-stack apps and AI data pipelines, from hospital transfer centers to event payments. Formerly at
+        Palantir and AWS, Columbia CS, with a past life in music and clinical research.
       </p>
       <div className={styles.actions}>
         <a className={styles.primary} href={`mailto:${contact.email}`}>

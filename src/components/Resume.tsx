@@ -19,9 +19,20 @@ export function Resume() {
           <ol className={styles.timeline}>
             {experience.map((r) => (
               <li key={`${r.company}-${r.position}`}>
-                <p className={styles.dates}>{r.dates}</p>
+                <p className={styles.dates}>
+                  {r.dates}, {r.location}
+                </p>
                 <p className={styles.position}>{r.position}</p>
                 <p className={styles.company}>{r.company}</p>
+                <ul className={styles.highlights}>
+                  {r.highlights.map((h) => (
+                    <li key={h}>{h}</li>
+                  ))}
+                </ul>
+                <p className={styles.stack}>
+                  <span className="visually-hidden">Tools: </span>
+                  {r.stack.join(', ')}
+                </p>
               </li>
             ))}
           </ol>
@@ -32,8 +43,8 @@ export function Resume() {
             <h3 className={styles.label}>Education</h3>
             <p className={styles.position}>{education.school}</p>
             {education.degrees.map((d) => (
-              <p key={d} className={styles.company}>
-                {d}
+              <p key={d.name} className={styles.company}>
+                {d.name}, {d.date}
               </p>
             ))}
           </div>

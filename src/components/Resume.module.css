@@ -4,7 +4,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: var(--space-5);
 }
 
@@ -25,15 +25,15 @@
 .timeline {
   border-left: 1px solid var(--ink);
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
-.timeline li {
+.timeline > li {
   position: relative;
   padding-left: var(--space-3);
 }
 
-.timeline li::before {
+.timeline > li::before {
   content: '';
   position: absolute;
   left: -5px;
@@ -45,7 +45,7 @@
   border: 1px solid var(--ink);
 }
 
-.timeline li:first-child::before {
+.timeline > li:first-child::before {
   background: var(--ink);
 }
 
@@ -62,6 +62,26 @@
 }
 
 .company {
+  color: var(--ink-soft);
+}
+
+.highlights {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: var(--space-1);
+  max-width: var(--measure);
+  list-style: disc;
+  padding-left: 1.1em;
+  color: var(--ink-soft);
+}
+
+.highlights li::marker {
+  color: var(--accent);
+}
+
+.stack {
+  margin-top: var(--space-1);
+  font-size: var(--step--1);
   color: var(--ink-soft);
 }
 
