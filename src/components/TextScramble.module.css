@@ -1,0 +1,10 @@
+.scramble {
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+  min-height: 1.4em;
+}
+
+.dud {
+  color: var(--accent);
+  opacity: 0.7;
+}

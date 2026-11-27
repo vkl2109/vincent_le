@@ -1,0 +1,50 @@
+.wrap {
+  position: relative;
+}
+
+.text {
+  display: grid;
+  gap: 1.1em;
+  font-size: var(--step-1);
+  line-height: 1.6;
+}
+
+.ghost {
+  visibility: hidden;
+}
+
+.caret {
+  display: inline-block;
+  width: 0.55ch;
+  height: 1.05em;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  background: var(--accent);
+  animation: blink 0.9s steps(1) infinite;
+}
+
+.skip {
+  position: sticky;
+  bottom: var(--space-2);
+  margin-top: var(--space-3);
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper-raised);
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  cursor: pointer;
+}
+
+.skip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}

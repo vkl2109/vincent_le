@@ -1,0 +1,46 @@
+.footer {
+  margin-top: var(--space-6);
+  border-top: 1px solid var(--rule);
+}
+
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  max-width: var(--max);
+  margin-inline: auto;
+  padding: var(--space-4) var(--gutter);
+}
+
+.contact {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.lead {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1.1;
+  margin-bottom: var(--space-1);
+}
+
+.socials {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.socials a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--rule);
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.socials a:hover {
+  border-color: var(--accent);
+}

@@ -1,0 +1,119 @@
+.hero {
+  max-width: var(--max);
+  margin-inline: auto;
+  padding: clamp(2.5rem, 8vh, 6rem) var(--gutter) var(--space-4);
+}
+
+/*
+ * The signature element: the name sits on a five-line music staff that runs
+ * edge to edge. Everything is sized in em so the staff scales with the type.
+ */
+.staff {
+  --line: color-mix(in oklab, var(--ink) 55%, transparent);
+  --gap: 0.17em;
+  --descent: 0.16em;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.18em;
+  font-size: var(--step-hero);
+  padding-bottom: var(--descent);
+}
+
+.staff::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  bottom: var(--descent);
+  height: calc(var(--gap) * 4 + 1px);
+  background: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px var(--gap));
+  transform-origin: left;
+  animation: draw 1.1s var(--ease-out) both;
+  pointer-events: none;
+}
+
+/* The portrait becomes a note head, spanning the staff exactly. */
+.staff > button {
+  /* buttons don't inherit font-size, and the size below is in em */
+  font-size: inherit;
+  --size: calc(var(--gap) * 4 + 1px);
+  position: relative;
+  margin-bottom: 0;
+  animation: rise 0.7s var(--ease-out) 0.35s both;
+}
+
+.name {
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1em;
+  line-height: 0.8;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  margin-bottom: calc(var(--descent) * -1);
+  animation: rise 0.7s var(--ease-out) 0.5s both;
+}
+
+.role {
+  margin-top: var(--space-3);
+  font-size: var(--step-1);
+}
+
+.intro {
+  margin-top: var(--space-2);
+  max-width: 46ch;
+  font-size: var(--step-1);
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 1.5rem;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.primary:hover {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+.secondary {
+  border: 1px solid var(--ink);
+}
+
+.secondary:hover {
+  border-color: var(--accent);
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.15em);
+  }
+}

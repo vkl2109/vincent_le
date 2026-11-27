@@ -1,0 +1,48 @@
+.flip {
+  --size: clamp(5rem, 4rem + 6vw, 8.5rem);
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 50%;
+  perspective: 800px;
+  cursor: pointer;
+}
+
+.flip[data-size='lg'] {
+  --size: clamp(9rem, 6rem + 12vw, 14rem);
+}
+
+.card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s var(--ease-out);
+}
+
+.card[data-flipped='true'] {
+  transform: rotateY(180deg);
+}
+
+.front,
+.back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  backface-visibility: hidden;
+  object-fit: cover;
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--ink);
+}
+
+.back {
+  transform: rotateY(180deg);
+  object-fit: contain;
+  padding: 22%;
+  background: var(--tile);
+}

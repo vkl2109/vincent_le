@@ -1,0 +1,84 @@
+.list {
+  display: grid;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) 12rem;
+  gap: var(--space-3);
+  align-items: start;
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--rule);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+/* Logos are a mix of light-on-transparent and full-color marks, so they sit on a fixed ink tile in both themes. */
+.tile {
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background: var(--tile);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.tile img {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+}
+
+.body {
+  display: grid;
+  gap: 0.35rem;
+  max-width: var(--measure);
+}
+
+.name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-2);
+  line-height: 1.1;
+}
+
+.slogan {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.description {
+  color: var(--ink-soft);
+}
+
+.stack {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  margin-top: 0.25rem;
+}
+
+.links {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: end;
+  padding-top: 0.35rem;
+  font-weight: 500;
+}
+
+@media (max-width: 52em) {
+  .row {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+
+  .links {
+    grid-column: 2;
+    justify-items: start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem var(--space-3);
+    padding-top: 0;
+  }
+}
