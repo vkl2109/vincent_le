@@ -1,7 +1,3 @@
-import hyve from '../assets/hyve.webp'
-import turbo1031 from '../assets/turbo1031.webp'
-import finsnap from '../assets/finsnap.webp'
-import hermitcrab from '../assets/hermitcrab.webp'
 import bulletin from '../assets/bulletin.webp'
 import dept from '../assets/dept.webp'
 
@@ -14,7 +10,8 @@ export interface Project {
   slug: string
   name: string
   slogan: string
-  image: string
+  image?: string
+  initials?: string
   description: string
   stack: readonly string[]
   links: readonly ProjectLink[]
@@ -62,49 +59,46 @@ export const socials: readonly SocialLink[] = [
 
 export const projects: readonly Project[] = [
   {
-    slug: 'hyve',
-    name: 'Hyve',
-    slogan: 'Fund events with friends',
-    image: hyve,
+    slug: 'sandyscan',
+    name: 'SandyScan',
+    slogan: 'QR code scanner and organizer',
+    initials: 'SS',
     description:
-      'An event scheduling and payments app for 1,200 users: send invites, collect money upfront with card holds, chat, and withdraw funds in one place.',
-    stack: ['React Native', 'TypeScript', 'Firebase', 'Stripe', 'Twilio'],
-    links: [
-      { label: 'joinhyve.io', href: 'https://www.joinhyve.io/' },
-      { label: 'App Store', href: 'https://apps.apple.com/us/app/hyve-fund-events-with-friends/id6449512036' },
-    ],
+      'Scan QR codes, save them to your profile, and organize them with color tags and notes. Share saved codes with friends or download them to your device.',
+    stack: ['React', 'TypeScript', 'Firebase'],
+    links: [{ label: 'GitHub', href: 'https://github.com/vkl2109/SandyScan' }],
     featured: true,
   },
   {
-    slug: 'turbo1031',
-    name: 'Turbo1031',
-    slogan: 'Lightning-fast 1031 exchanges',
-    image: turbo1031,
+    slug: 'alien-smashbros-game',
+    name: 'Alien Smash Bros',
+    slogan: 'Browser tower defense game',
+    initials: 'AS',
     description:
-      'An automated 1031 exchange forms platform with secure auth, Stripe payments, PDF auto-completion, and automated email reminders.',
-    stack: ['React', 'Django', 'Ant Design'],
-    links: [{ label: 'turbo1031exchange.com', href: 'https://www.turbo1031exchange.com/' }],
+      'Build a team of Smash Bros. fighters to defend your base from aliens. Earn tokens, recruit new fighters, and upgrade your team between battles.',
+    stack: ['React', 'JavaScript', 'Vite'],
+    links: [{ label: 'GitHub', href: 'https://github.com/vkl2109/alien-smashbros-game' }],
     featured: true,
   },
   {
-    slug: 'finsnap',
-    name: 'FinSnap',
-    slogan: 'Finance in a snap',
-    image: finsnap,
-    description: 'A live chat mobile app that teaches financial literacy with a custom AI model built on GPT-4.',
-    stack: ['GPT-4', 'React', 'Firebase'],
-    links: [{ label: 'finsnap.org', href: 'https://finsnap.org/' }],
+    slug: 'poll-io',
+    name: 'poll.io',
+    slogan: 'Mobile polls for friends',
+    initials: 'P',
+    description: 'Create two-option polls, vote on questions from friends, and see how the votes add up.',
+    stack: ['React Native', 'Expo', 'Flask', 'Django'],
+    links: [{ label: 'GitHub', href: 'https://github.com/vkl2109/poll.io' }],
     featured: false,
   },
   {
-    slug: 'hermitcrab',
-    name: 'Coding for Hermit Crabs',
-    slogan: 'Beginner-friendly coding',
-    image: hermitcrab,
+    slug: 'rudemailgenerator',
+    name: 'RudeEmailGenerator',
+    slogan: 'Snarky email drafts',
+    initials: 'RE',
     description:
-      'An educational nonprofit platform that teaches IT skills to the disenfranchised as a path to financial independence.',
-    stack: ['Ruby on Rails', 'React', 'TypeScript'],
-    links: [{ label: 'codingforhermitcrabs.org', href: 'https://www.codingforhermitcrabs.org/' }],
+      'Generate a random topic and turn it into a snarky email. Copy the draft or open it in your device’s email app.',
+    stack: ['React', 'TypeScript', 'Firebase'],
+    links: [{ label: 'GitHub', href: 'https://github.com/vkl2109/RudeEmailGenerator' }],
     featured: false,
   },
   {

@@ -7,7 +7,11 @@ export function ProjectList({ projects }: { projects: readonly Project[] }) {
       {projects.map((p) => (
         <li key={p.slug} className={styles.row}>
           <div className={styles.tile}>
-            <img src={p.image} alt={`${p.name} logo`} loading="lazy" decoding="async" />
+            {p.image ? (
+              <img src={p.image} alt={`${p.name} logo`} loading="lazy" decoding="async" />
+            ) : (
+              <span className={styles.initials} aria-hidden="true">{p.initials}</span>
+            )}
           </div>
           <div className={styles.body}>
             <h3 className={styles.name}>{p.name}</h3>

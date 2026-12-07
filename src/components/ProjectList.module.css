@@ -31,6 +31,12 @@
   object-fit: contain;
 }
 
+.initials {
+  color: #eaf2f4;
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+}
+
 .body {
   display: grid;
   gap: 0.35rem;
