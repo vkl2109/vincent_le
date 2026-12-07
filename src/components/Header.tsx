@@ -1,23 +1,41 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import logo from '../assets/logo.webp'
 import styles from './Header.module.css'
 
-const links = [
-  { to: '/about', label: 'About' },
-  { to: '/portfolio', label: 'Work' },
-  { to: '/#resume', label: 'Résumé' },
-] as const
+function Navigation({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <nav className={styles.nav} aria-label="Main">
+      <ul>
+        <li><Link to="/#resume" onClick={onNavigate}>Résumé</Link></li>
+        <li><NavLink to="/portfolio" className={styles.navLink} onClick={onNavigate}>Projects</NavLink></li>
+        <li><NavLink to="/about" className={styles.navLink} onClick={onNavigate}>About</NavLink></li>
+      </ul>
+    </nav>
+  )
+}
 
 export function Header() {
+  const drawer = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
-  const { pathname } = useLocation()
-  // Close the mobile menu whenever the route changes.
-  const [lastPath, setLastPath] = useState(pathname)
-  if (pathname !== lastPath) {
-    setLastPath(pathname)
-    setOpen(false)
+  const location = useLocation()
+
+  function closeMenu() {
+    drawer.current?.close()
   }
+
+  useEffect(() => {
+    drawer.current?.close()
+  }, [location])
+
+  useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 40em)')
+    function handleResize() {
+      if (!mobile.matches) drawer.current?.close()
+    }
+    mobile.addEventListener('change', handleResize)
+    return () => mobile.removeEventListener('change', handleResize)
+  }, [])
 
   return (
     <header className={styles.header}>
@@ -26,31 +44,38 @@ export function Header() {
         <span className={styles.wordmark}>Vincent Le</span>
       </Link>
 
+      <div className={styles.desktopNav}><Navigation /></div>
+
       <button
         type="button"
         className={styles.menuButton}
+        aria-label="Open menu"
+        aria-haspopup="dialog"
         aria-expanded={open}
-        aria-controls="site-nav"
-        onClick={() => setOpen((o) => !o)}
+        aria-controls="site-menu"
+        onClick={() => {
+          drawer.current?.showModal()
+          setOpen(true)
+        }}
       >
-        {open ? 'Close' : 'Menu'}
+        <span className={styles.hamburger} aria-hidden="true" />
       </button>
 
-      <nav id="site-nav" className={styles.nav} data-open={open} aria-label="Main">
-        <ul>
-          {links.map((l) => (
-            <li key={l.to}>
-              <NavLink
-                to={l.to}
-                className={({ isActive }) => (isActive && !l.to.includes('#') ? styles.active : undefined)}
-                onClick={() => setOpen(false)}
-              >
-                {l.label}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <dialog
+        id="site-menu"
+        ref={drawer}
+        className={styles.drawer}
+        aria-label="Site menu"
+        onClose={() => setOpen(false)}
+      >
+        <div className={styles.drawerHeader}>
+          <span className={styles.wordmark}>Menu</span>
+          <button type="button" className={styles.closeButton} aria-label="Close menu" onClick={closeMenu}>
+            <span className={styles.closeIcon} aria-hidden="true" />
+          </button>
+        </div>
+        <Navigation onNavigate={closeMenu} />
+      </dialog>
     </header>
   )
 }

@@ -9,10 +9,10 @@ export function HomePage() {
   return (
     <>
       <Hero />
+      <Resume />
       <Section id="work" title="Selected work" aside={<Link to="/portfolio">All {projects.length} projects</Link>}>
         <ProjectList projects={featuredProjects} />
       </Section>
-      <Resume />
     </>
   )
 }
