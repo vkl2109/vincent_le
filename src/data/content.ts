@@ -1,3 +1,7 @@
+import sandyScan from '../assets/sandyscan-favicon.svg'
+import alienSmashBros from '../assets/alien-smashbros-favicon.svg'
+import pollIo from '../assets/poll-io-favicon.png'
+import rudeEmailGenerator from '../assets/rudemailgenerator-favicon.svg'
 import bulletin from '../assets/bulletin.webp'
 import dept from '../assets/dept.webp'
 
@@ -10,8 +14,7 @@ export interface Project {
   slug: string
   name: string
   slogan: string
-  image?: string
-  initials?: string
+  image: string
   description: string
   stack: readonly string[]
   links: readonly ProjectLink[]
@@ -62,43 +65,43 @@ export const projects: readonly Project[] = [
     slug: 'sandyscan',
     name: 'SandyScan',
     slogan: 'QR code scanner and organizer',
-    initials: 'SS',
+    image: sandyScan,
     description:
       'Scan QR codes, save them to your profile, and organize them with color tags and notes. Share saved codes with friends or download them to your device.',
     stack: ['React', 'TypeScript', 'Firebase'],
-    links: [{ label: 'GitHub', href: 'https://github.com/vkl2109/SandyScan' }],
+    links: [{ label: 'Live site', href: 'https://sandy-scan.web.app/' }],
     featured: true,
   },
   {
     slug: 'alien-smashbros-game',
     name: 'Alien Smash Bros',
     slogan: 'Browser tower defense game',
-    initials: 'AS',
+    image: alienSmashBros,
     description:
       'Build a team of Smash Bros. fighters to defend your base from aliens. Earn tokens, recruit new fighters, and upgrade your team between battles.',
     stack: ['React', 'JavaScript', 'Vite'],
-    links: [{ label: 'GitHub', href: 'https://github.com/vkl2109/alien-smashbros-game' }],
+    links: [{ label: 'Play game', href: 'https://soft-jelly-9d9c4f.netlify.app/' }],
     featured: true,
   },
   {
     slug: 'poll-io',
     name: 'poll.io',
     slogan: 'Mobile polls for friends',
-    initials: 'P',
+    image: pollIo,
     description: 'Create two-option polls, vote on questions from friends, and see how the votes add up.',
     stack: ['React Native', 'Expo', 'Flask', 'Django'],
-    links: [{ label: 'GitHub', href: 'https://github.com/vkl2109/poll.io' }],
+    links: [{ label: 'YouTube demo', href: 'https://www.youtube.com/watch?v=O_F-JSW5woQ' }],
     featured: false,
   },
   {
     slug: 'rudemailgenerator',
     name: 'RudeEmailGenerator',
     slogan: 'Snarky email drafts',
-    initials: 'RE',
+    image: rudeEmailGenerator,
     description:
       'Generate a random topic and turn it into a snarky email. Copy the draft or open it in your device’s email app.',
     stack: ['React', 'TypeScript', 'Firebase'],
-    links: [{ label: 'GitHub', href: 'https://github.com/vkl2109/RudeEmailGenerator' }],
+    links: [{ label: 'Live site', href: 'https://rudemailgenerator.web.app/' }],
     featured: false,
   },
   {
