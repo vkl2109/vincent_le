@@ -10,6 +10,8 @@ const Account = createContext<{ state: Access; act: () => void; busy: boolean }>
 
 export function AccountProvider({ children }: { children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const confirmation = useRef<HTMLDialogElement>(null)
+  const leavingWishlist = useRef(false)
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const wishlist = pathname.replace(/\/$/, '') === '/wishlist'
@@ -41,23 +43,33 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    if (wishlist && state !== 'loading' && state !== 'owner') dialog.current?.showModal()
+    // Supabase can emit SIGNED_OUT before the router finishes leaving /wishlist.
+    if (!wishlist) leavingWishlist.current = false
+    if (wishlist && !leavingWishlist.current && state !== 'loading' && state !== 'owner') dialog.current?.showModal()
     else dialog.current?.close()
   }, [state, wishlist])
 
-  async function act() {
+  function act() {
     setMessage('')
-    if (state === 'guest') {
-      dialog.current?.showModal()
-      return
-    }
+    if (state === 'guest') dialog.current?.showModal()
+    else confirmation.current?.showModal()
+  }
+
+  async function signOut() {
+    leavingWishlist.current = wishlist
     setBusy(true)
-    const { error } = await db.auth.signOut({ scope: 'local' })
-    setBusy(false)
-    if (error) {
+    setMessage('')
+    try {
+      const { error } = await db.auth.signOut({ scope: 'local' })
+      if (error) throw error
+      confirmation.current?.close()
+      if (wishlist) void navigate('/', { replace: true })
+    } catch {
+      leavingWishlist.current = false
       setMessage('Could not sign out. Please try again.')
-      dialog.current?.showModal()
-    } else if (wishlist) void navigate('/', { replace: true })
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function login() {
@@ -72,6 +84,15 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   return (
     <Account.Provider value={{ state, act, busy }}>
       {children}
+      <dialog ref={confirmation} className="account-modal" aria-labelledby="sign-out-title"
+        onCancel={event => { if (busy) event.preventDefault() }} onClose={() => setMessage('')}>
+        <h2 id="sign-out-title">Are you sure you want to sign out?</h2>
+        {message && <p role="alert">{message}</p>}
+        <div className="sign-out-actions">
+          <button disabled={busy} onClick={() => confirmation.current?.close()}>Cancel</button>
+          <button disabled={busy} onClick={signOut}>{busy ? 'Signing out…' : 'Sign out'}</button>
+        </div>
+      </dialog>
       <dialog ref={dialog} className="account-modal" aria-label="Sign in" onClose={() => {
         setMessage('')
         if (wishlist && state !== 'owner') void navigate('/', { replace: true })

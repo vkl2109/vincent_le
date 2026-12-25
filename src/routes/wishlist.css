@@ -1,4 +1,4 @@
-.wishlist { width: min(92%, 44rem); margin: 3rem auto 6rem; display: grid; gap: 1.4rem; overflow-wrap: anywhere; }
+.wishlist { width: min(calc(100% - 2 * var(--gutter)), 44rem); margin: 0 auto 6rem; display: grid; gap: 1.4rem; overflow-wrap: anywhere; }
 .wishlist h1 { font: 400 var(--step-3) var(--font-display); }
 .wishlist h2 { font: 600 var(--step-1) var(--font-body); }
 .wishlist p { white-space: pre-wrap; color: var(--ink-soft); }
@@ -19,8 +19,7 @@ article.wish-row { border-top: 1px solid var(--rule); padding-top: 1.2rem; }
   padding: 0;
   width: 44px;
   height: 44px;
-  font-size: 2rem;
-  line-height: 1;
+  flex: none;
   border-radius: 50%;
   background: var(--ink);
   color: var(--paper);

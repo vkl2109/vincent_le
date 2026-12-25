@@ -42,3 +42,10 @@ html:has(:is(.account-modal,.item-modal)[open]) { overflow: hidden; }
   font-weight: 600;
 }
 .account-modal .google-login:hover { border-color: var(--accent); }
+
+.account-modal[aria-labelledby="sign-out-title"] { padding: 1.6rem; }
+#sign-out-title { font: 400 var(--step-2)/1.15 var(--font-display); margin-bottom: 1.5rem; }
+.sign-out-actions { display: flex; justify-content: flex-end; gap: .5rem; }
+.sign-out-actions button { padding: .65rem 1rem; border-radius: 2rem; }
+.sign-out-actions button:last-child { background: var(--ink); color: var(--paper); }
+.sign-out-actions button:hover { text-decoration: underline; }

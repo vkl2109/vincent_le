@@ -84,7 +84,11 @@ function Items() {
     <div className="wish-row">
       <h1>Wishlist</h1>
       <button className="add-wish" aria-label="Add item" aria-haspopup="dialog" disabled={busy}
-        onClick={() => openEditor(null)}>+</button>
+        onClick={() => openEditor(null)}>
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M4 12h16M12 4v16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      </button>
     </div>
     <dialog ref={dialog} className="item-modal" aria-labelledby="item-title"
       onCancel={e => { if (busy) e.preventDefault() }}
