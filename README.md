@@ -10,3 +10,6 @@ npm run lint
 ```
 
 Content (projects, experience, skills, bio) lives in `src/data/content.ts`.
+
+
+Wishlist schema, policies and migrations are maintained in vkl2109/vincentle_backend. Keep only browser configuration and application code here.
