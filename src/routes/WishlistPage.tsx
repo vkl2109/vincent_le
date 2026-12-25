@@ -3,7 +3,9 @@ import { db } from '../auth'
 import { OwnerOnly } from '../components/Account'
 import './wishlist.css'
 
-type Item = { id: string; name: string; shopping_url: string | null; notes: string }
+type Item = { id: string; name: string; shopping_url: string | null; notes: string; price_cents: number | null }
+
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 
 function shoppingLink(value: string) {
   try {
@@ -25,6 +27,9 @@ export function WishlistPage() {
 
 function Items() {
   const dialog = useRef<HTMLDialogElement>(null)
+  const confirmation = useRef<HTMLDialogElement>(null)
+  const [pending, setPending] = useState<Item | null>(null)
+  const [deleteError, setDeleteError] = useState('')
   const [formError, setFormError] = useState('')
 
   function openEditor(item: Item | null) {
@@ -55,7 +60,11 @@ function Items() {
     const url = shoppingLink(raw)
     if (!name) return setFormError('Enter an item name.')
     if (raw && !url) return setFormError('Use a valid http or https shopping link without credentials.')
-    const values = { name, shopping_url: url?.href ?? null, notes: String(fields.get('notes')).trim() }
+    const price = String(fields.get('price')).trim()
+    if (price && (!/^\d+(\.\d{1,2})?$/.test(price) || Number(price) > 21474836.47))
+      return setFormError('Enter a price from 0 to 21,474,836.47 with up to two decimal places.')
+    const cents = price ? Math.round(Number(price) * 100) : null
+    const values = { name, price_cents: cents, shopping_url: url?.href ?? null, notes: String(fields.get('notes')).trim() }
     setBusy(true)
     const table = db.from('wishlist_items')
     const result = await (edit ? table.update(values).eq('id', edit.id) : table.insert(values)).select().single<Item>()
@@ -69,17 +78,19 @@ function Items() {
   }
 
   async function remove(item: Item) {
-    if (!confirm('Delete “' + item.name + '”?')) return
+    setDeleteError('')
     setBusy(true)
     const result = await db.from('wishlist_items').delete().eq('id', item.id).select('id').single()
     setBusy(false)
-    if (result.error) return setError('Could not delete the item. Please try again.')
+    if (result.error) return setDeleteError('Could not delete the item. Please try again.')
     setItems(list => list!.filter(i => i.id !== item.id))
-    if (edit?.id === item.id) setEdit(null)
+    confirmation.current?.close()
     setError('')
   }
 
   if (!items) return <p role="status">{error || 'Loading items…'}</p>
+  const total = items.reduce((sum, item) => sum + (item.price_cents ?? 0), 0)
+  const missing = items.filter(item => item.price_cents == null).length
   return <>
     <div className="wish-row">
       <h1>Wishlist</h1>
@@ -97,6 +108,10 @@ function Items() {
         <fieldset disabled={busy} className="wish-panel">
           <h2 id="item-title">{edit ? 'Edit item' : 'Add item'}</h2>
           <label>Item name<input name="name" required maxLength={160} defaultValue={edit?.name} /></label>
+          <label>Price in USD (optional)
+            <input name="price" inputMode="decimal" placeholder="0.00"
+              defaultValue={edit?.price_cents == null ? '' : (edit.price_cents / 100).toFixed(2)} />
+          </label>
           <label>Shopping link (optional)<input name="url" type="url" placeholder="https://" maxLength={4096} defaultValue={edit?.shopping_url ?? ''} /></label>
           <label>Notes (optional)<textarea name="notes" rows={2} maxLength={2000} defaultValue={edit?.notes} /></label>
           {formError && <p role="alert">{formError}</p>}
@@ -107,20 +122,53 @@ function Items() {
         </fieldset>
       </form>
     </dialog>
+    <dialog ref={confirmation} className="item-modal" aria-labelledby="delete-title"
+      onCancel={e => { if (busy) e.preventDefault() }}
+      onClose={() => { setPending(null); setDeleteError('') }}>
+      <div className="wish-panel">
+        <h2 id="delete-title">Delete item?</h2>
+        <p>Remove “{pending?.name}” from your wishlist? This can’t be undone.</p>
+        {deleteError && <p role="alert">{deleteError}</p>}
+        <div className="wish-actions">
+          <button disabled={busy} onClick={() => confirmation.current?.close()}>Cancel</button>
+          <button className="confirm-delete" disabled={busy || !pending}
+            onClick={() => pending && remove(pending)}>{busy ? 'Deleting…' : 'Delete'}</button>
+        </div>
+      </div>
+    </dialog>
     {error && <p role="alert">{error}</p>}
     {items.map(item => {
       const link = shoppingLink(item.shopping_url ?? '')
-      return <article className="wish-row" key={item.id}>
+      return <article className="wish-card" key={item.id}>
         <div>
           <h2>{item.name}</h2>
           {link && <a href={link.href} target="_blank" rel="noopener noreferrer">{link.hostname} ↗</a>}
           {item.notes && <p>{item.notes}</p>}
         </div>
-        <div>
-          <button disabled={busy} onClick={() => openEditor(item)}>Edit</button>
-          <button disabled={busy} onClick={() => remove(item)}>Delete</button>
+        <div className="wish-row">
+          <strong>{item.price_cents == null ? 'No price' : usd.format(item.price_cents / 100)}</strong>
+          <div className="wish-actions">
+            <button title="Edit" aria-label={'Edit ' + item.name} aria-haspopup="dialog"
+              disabled={busy} onClick={() => openEditor(item)}>
+              <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m4 16 12-12a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4" />
+              </svg>
+            </button>
+            <button title="Delete" className="trash" aria-label={'Delete ' + item.name} aria-haspopup="dialog"
+              disabled={busy} onClick={() => { setPending(item); confirmation.current?.showModal() }}>
+              <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+              </svg>
+            </button>
+          </div>
         </div>
       </article>
     })}
+    <div className="wish-total" aria-live="polite">
+      <div className="wish-row"><span>Total</span><strong>{usd.format(total / 100)}</strong></div>
+      {missing > 0 && <p>Excludes {missing} unpriced {missing === 1 ? 'item' : 'items'}.</p>}
+    </div>
   </>
 }

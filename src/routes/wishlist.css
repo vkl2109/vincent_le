@@ -4,7 +4,6 @@
 .wishlist p { white-space: pre-wrap; color: var(--ink-soft); }
 .wishlist a { color: var(--accent); text-decoration: underline; }
 .wish-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
-article.wish-row { border-top: 1px solid var(--rule); padding-top: 1.2rem; }
 .wish-panel { display: grid; min-width: 0; gap: 1rem; background: var(--paper-raised); padding: clamp(1rem,4vw,2rem); border: 1px solid var(--rule); border-radius: 1rem; margin: 0; }
 .wishlist :is(input,textarea,button) { font: inherit; color: inherit; border-radius: .5rem; padding: .65rem .85rem; }
 .wishlist :is(input,textarea) { display: block; width: 100%; background: var(--paper); border: 1px solid var(--rule); margin-top: .35rem; }
@@ -28,3 +27,31 @@ article.wish-row { border-top: 1px solid var(--rule); padding-top: 1.2rem; }
 .item-modal { width: min(92vw, 30rem); padding: 0; }
 .item-modal .wish-panel { border: 0; }
 .item-modal textarea { resize: vertical; }
+
+.wish-card {
+  display: grid;
+  gap: .75rem;
+  padding: 1.1rem 1.25rem .9rem;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+}
+.wish-card p { margin-top: .5rem; }
+.wish-card strong, .wish-total strong { font-variant-numeric: tabular-nums; }
+.wish-card strong { font-size: 1.18rem; }
+.wish-actions { display: flex; gap: .5rem; justify-content: flex-end; }
+.wish-card button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: .8rem;
+}
+.wish-card button:hover { background: var(--paper); border-color: currentColor; }
+.wish-card .trash { color: light-dark(#b32831, #ff9095); }
+.wishlist .confirm-delete { background: #b32831; color: white; }
+.wish-total { padding: 1rem .25rem; border-top: 1px solid var(--rule); }
+.wish-total .wish-row { font-size: var(--step-1); }
+.wish-total p { font-size: .9rem; margin-top: .35rem; }
