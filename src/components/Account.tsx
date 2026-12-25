@@ -102,12 +102,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         {state === 'error' && <p>Could not verify your account.</p>}
         {message && <p role="alert">{message}</p>}
         {state !== 'owner' && <button className="google-login" disabled={busy} onClick={login}>
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
-            <path fill="#4285F4" d="M22.6 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.94a5.08 5.08 0 0 1-2.2 3.34v2.77h3.56c2.09-1.92 3.3-4.76 3.3-8.12Z"/>
-            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.55-2.76c-.99.66-2.25 1.05-3.73 1.05-2.86 0-5.29-1.93-6.16-4.53H2.17v2.84A11 11 0 0 0 12 23Z"/>
-            <path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.17a11 11 0 0 0 0 9.88Z"/>
-            <path fill="#EA4335" d="M12 5.37c1.62 0 3.07.56 4.21 1.65l3.15-3.15A10.58 10.58 0 0 0 12 1a11 11 0 0 0-9.83 6.06L5.84 9.9C6.71 7.3 9.14 5.37 12 5.37Z"/>
-          </svg>
+          <GoogleLogo />
           Sign in with Google
         </button>}
       </dialog>
@@ -121,10 +116,22 @@ export function OwnerOnly({ children, loading }: { children: ReactNode; loading?
   return state === 'owner' ? children : null
 }
 
+function GoogleLogo() {
+  return (
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+      <path fill="#4285F4" d="M22.6 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.94a5.08 5.08 0 0 1-2.2 3.34v2.77h3.56c2.09-1.92 3.3-4.76 3.3-8.12Z"/>
+      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.55-2.76c-.99.66-2.25 1.05-3.73 1.05-2.86 0-5.29-1.93-6.16-4.53H2.17v2.84A11 11 0 0 0 12 23Z"/>
+      <path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.17a11 11 0 0 0 0 9.88Z"/>
+      <path fill="#EA4335" d="M12 5.37c1.62 0 3.07.56 4.21 1.65l3.15-3.15A10.58 10.58 0 0 0 12 1a11 11 0 0 0-9.83 6.06L5.84 9.9C6.71 7.3 9.14 5.37 12 5.37Z"/>
+    </svg>
+  )
+}
+
 export function AccountButton({ beforeAction }: { beforeAction?: () => void }) {
   const { state, act, busy } = useContext(Account)
   return <button type="button" className="account-action" disabled={busy || state === 'loading'}
     onClick={() => { beforeAction?.(); act() }}>
+    <GoogleLogo />
     {state === 'guest' || state === 'loading' ? 'Sign in' : 'Sign out'}
   </button>
 }
