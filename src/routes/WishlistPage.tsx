@@ -4,7 +4,7 @@ import './wishlist.css'
 
 const db = createClient(
   'https://qpygzecioddopfvegved.supabase.co',
-  'sb_publishable_r92CQdpKynSqAXttzry2oQ_0agpWROd',
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
   { auth: { flowType: 'pkce', storageKey: 'vincent-wishlist' } },
 )
 
