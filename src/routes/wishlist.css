@@ -1,0 +1,14 @@
+.wishlist { width: min(92%, 44rem); margin: 3rem auto 6rem; display: grid; gap: 1.4rem; overflow-wrap: anywhere; }
+.wishlist h1 { font: 400 var(--step-3) var(--font-display); }
+.wishlist h2 { font: 600 var(--step-1) var(--font-body); }
+.wishlist p { white-space: pre-wrap; color: var(--ink-soft); }
+.wishlist a { color: var(--accent); text-decoration: underline; }
+.wish-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
+article.wish-row { border-top: 1px solid var(--rule); padding-top: 1.2rem; }
+.wish-panel { display: grid; min-width: 0; gap: 1rem; background: var(--paper-raised); padding: clamp(1rem,4vw,2rem); border: 1px solid var(--rule); border-radius: 1rem; margin: 0; }
+.wishlist :is(input,textarea,button) { font: inherit; color: inherit; border-radius: .5rem; padding: .65rem .85rem; }
+.wishlist :is(input,textarea) { display: block; width: 100%; background: var(--paper); border: 1px solid var(--rule); margin-top: .35rem; }
+.wishlist button { cursor: pointer; background: transparent; border: 0; justify-self: start; }
+.wishlist button.primary { background: var(--ink); color: var(--paper); }
+.wishlist button:hover { text-decoration: underline; }
+.wishlist button:disabled { opacity: .6; cursor: wait; }

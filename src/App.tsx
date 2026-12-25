@@ -15,6 +15,7 @@ const router = createBrowserRouter([
         path: 'portfolio',
         lazy: async () => ({ Component: (await import('./routes/PortfolioPage')).PortfolioPage }),
       },
+      { path: 'wishlist', lazy: async () => ({ Component: (await import('./routes/WishlistPage')).WishlistPage }) },
       { path: '*', Component: NotFoundPage },
     ],
   },
