@@ -1,3 +1,4 @@
+import { AccountButton } from './Account'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import logo from '../assets/logo.webp'
@@ -75,6 +76,7 @@ export function Header() {
           </button>
         </div>
         <Navigation onNavigate={closeMenu} />
+        <AccountButton beforeAction={closeMenu} />
       </dialog>
     </header>
   )

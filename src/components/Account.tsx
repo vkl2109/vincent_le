@@ -1,0 +1,107 @@
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useLocation, useNavigate } from 'react-router'
+import { db, signInWithGoogle } from '../auth'
+import './account.css'
+
+type Access = 'loading' | 'guest' | 'owner' | 'denied' | 'error'
+const Account = createContext<{ state: Access; act: () => void; busy: boolean }>({
+  state: 'loading', act: () => {}, busy: false,
+})
+
+export function AccountProvider({ children }: { children: ReactNode }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const wishlist = pathname.replace(/\/$/, '') === '/wishlist'
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const [state, setState] = useState<Access>('loading')
+  useEffect(() => {
+    let active = true
+    let version = 0
+    let userId: string | undefined
+    const { data } = db.auth.onAuthStateChange((_event, session) => {
+      const check = ++version
+      if (!session) {
+        userId = undefined
+        setState('guest')
+        return
+      }
+      if (userId !== session.user.id) setState('loading')
+      userId = session.user.id
+      // Run outside the auth callback so the session lock is released first.
+      setTimeout(async () => {
+        if (!active || version !== check) return
+        const result = await db.rpc('is_wishlist_owner')
+        if (active && version === check)
+          setState(result.error ? 'error' : result.data === true ? 'owner' : 'denied')
+      }, 0)
+    })
+    return () => { active = false; data.subscription.unsubscribe() }
+  }, [])
+
+  useEffect(() => {
+    if (wishlist && state !== 'loading' && state !== 'owner') dialog.current?.showModal()
+    else dialog.current?.close()
+  }, [state, wishlist])
+
+  async function act() {
+    setMessage('')
+    if (state === 'guest') {
+      dialog.current?.showModal()
+      return
+    }
+    setBusy(true)
+    const { error } = await db.auth.signOut({ scope: 'local' })
+    setBusy(false)
+    if (error) {
+      setMessage('Could not sign out. Please try again.')
+      dialog.current?.showModal()
+    } else if (wishlist) void navigate('/', { replace: true })
+  }
+
+  async function login() {
+    setBusy(true)
+    const { error } = await signInWithGoogle()
+    if (error) {
+      setBusy(false)
+      setMessage('Could not start Google sign-in. Please try again.')
+    }
+  }
+
+  return (
+    <Account.Provider value={{ state, act, busy }}>
+      {children}
+      <dialog ref={dialog} className="account-modal" aria-label="Sign in" onClose={() => {
+        setMessage('')
+        if (wishlist && state !== 'owner') void navigate('/', { replace: true })
+      }}>
+        <button className="account-close" aria-label="Close" onClick={() => dialog.current?.close()}>×</button>
+        {state === 'denied' && <p>This account does not have access.</p>}
+        {state === 'error' && <p>Could not verify your account.</p>}
+        {message && <p role="alert">{message}</p>}
+        {state !== 'owner' && <button className="google-login" disabled={busy} onClick={login}>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.6 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.94a5.08 5.08 0 0 1-2.2 3.34v2.77h3.56c2.09-1.92 3.3-4.76 3.3-8.12Z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.55-2.76c-.99.66-2.25 1.05-3.73 1.05-2.86 0-5.29-1.93-6.16-4.53H2.17v2.84A11 11 0 0 0 12 23Z"/>
+            <path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.17a11 11 0 0 0 0 9.88Z"/>
+            <path fill="#EA4335" d="M12 5.37c1.62 0 3.07.56 4.21 1.65l3.15-3.15A10.58 10.58 0 0 0 12 1a11 11 0 0 0-9.83 6.06L5.84 9.9C6.71 7.3 9.14 5.37 12 5.37Z"/>
+          </svg>
+          Sign in with Google
+        </button>}
+      </dialog>
+    </Account.Provider>
+  )
+}
+
+export function OwnerOnly({ children }: { children: ReactNode }) {
+  return useContext(Account).state === 'owner' ? children : null
+}
+
+export function AccountButton({ beforeAction }: { beforeAction?: () => void }) {
+  const { state, act, busy } = useContext(Account)
+  return <button type="button" className="account-action" disabled={busy || state === 'loading'}
+    onClick={() => { beforeAction?.(); act() }}>
+    {state === 'guest' || state === 'loading' ? 'Sign in' : 'Sign out'}
+  </button>
+}

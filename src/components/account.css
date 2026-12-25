@@ -1,0 +1,44 @@
+.account-action, .account-modal button {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+.account-action { padding: 0; justify-self: start; text-decoration: underline; text-underline-offset: .2em; }
+.account-action:hover { color: var(--accent); }
+#site-menu .account-action {
+  margin-top: auto;
+  border-radius: .75rem;
+  padding: .85rem;
+  color: var(--paper);
+  background: var(--ink);
+  text-decoration: none;
+}
+.account-modal, .item-modal {
+  background: var(--paper-raised);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+  box-shadow: 0 20px 80px #06192836;
+  overscroll-behavior: contain;
+}
+:is(.account-modal,.item-modal)::backdrop { background: #06192880; backdrop-filter: blur(5px); }
+html:has(:is(.account-modal,.item-modal)[open]) { overflow: hidden; }
+.account-modal { width: min(23rem, 92vw); padding: 3.25rem 1.6rem 2rem; }
+.account-modal p { margin-bottom: 1rem; }
+.account-modal .account-close { position: absolute; right: .25rem; top: .25rem; width: 44px; height: 44px; font-size: 1.6rem; }
+.account-modal .google-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  width: 100%;
+  padding: .8rem;
+  border: 1px solid var(--rule);
+  border-radius: 2rem;
+  background: white;
+  color: #202124;
+  font-weight: 600;
+}
+.account-modal .google-login:hover { border-color: var(--accent); }

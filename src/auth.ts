@@ -6,8 +6,8 @@ export const db = createClient(
   { auth: { flowType: 'pkce', storageKey: 'vincent-wishlist' } },
 )
 
-export function signInWithGoogle() {
-  sessionStorage.setItem('google-return-path', location.pathname)
+export function signInWithGoogle(returnPath = '/wishlist') {
+  sessionStorage.setItem('google-return-path', returnPath)
   return db.auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo: location.origin + '/', queryParams: { prompt: 'select_account' } },

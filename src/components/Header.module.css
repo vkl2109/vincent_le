@@ -118,6 +118,8 @@
 }
 
 .drawer[open] {
+  display: flex;
+  flex-direction: column;
   animation: slide-in 0.3s var(--ease-out);
 }
 

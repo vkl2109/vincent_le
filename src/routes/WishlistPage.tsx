@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { db, signInWithGoogle } from '../auth'
+import { useEffect, useRef, useState } from 'react'
+import { db } from '../auth'
+import { OwnerOnly } from '../components/Account'
 import './wishlist.css'
 
 type Item = { id: string; name: string; shopping_url: string | null; notes: string }
@@ -14,55 +15,25 @@ function shoppingLink(value: string) {
 }
 
 export function WishlistPage() {
-  const [state, setState] = useState<'loading' | 'guest' | 'owner' | 'denied' | 'error'>('loading')
-  useEffect(() => {
-    let active = true
-    let version = 0
-    const { data } = db.auth.onAuthStateChange((event, session) => {
-      const check = ++version
-      if (!session) {
-        setState('guest')
-        return
-      }
-      if (event !== 'TOKEN_REFRESHED') setState('loading')
-      // Run outside the auth callback so the session lock is released first.
-      setTimeout(async () => {
-        if (!active || version !== check) return
-        const result = await db.rpc('is_wishlist_owner')
-        if (active && version === check)
-          setState(result.error ? 'error' : result.data === true ? 'owner' : 'denied')
-      }, 0)
-    })
-    return () => { active = false; data.subscription.unsubscribe() }
-  }, [])
-
-  async function login() {
-    const { error } = await signInWithGoogle()
-    if (error) setState('error')
-  }
-
-  return (
+  return <OwnerOnly>
     <section className="wishlist">
       <title>Wishlist · Vincent Le</title>
-      <div className="wish-row">
-        <h1>Wishlist</h1>
-        {state === 'owner' && <button onClick={async () => {
-          const { error } = await db.auth.signOut({ scope: 'local' })
-          if (error) setState('error')
-        }}>Sign out</button>}
-      </div>
-      {state === 'loading' ? <p>Checking access…</p> : state === 'owner' ? <Items /> : (
-        <div className="wish-panel">
-          <p>{state === 'denied' ? 'This account does not have access.' :
-            state === 'error' ? 'Could not verify access. Please try again.' : 'Sign in to view your private wishlist.'}</p>
-          <button className="primary" onClick={login}>Continue with Google</button>
-        </div>
-      )}
+      <Items />
     </section>
-  )
+  </OwnerOnly>
 }
 
 function Items() {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [formError, setFormError] = useState('')
+
+  function openEditor(item: Item | null) {
+    setEdit(item)
+    setFormError('')
+    setError('')
+    dialog.current?.showModal()
+  }
+
   const [items, setItems] = useState<Item[] | null>(null)
   const [edit, setEdit] = useState<Item | null>(null)
   const [busy, setBusy] = useState(false)
@@ -82,17 +53,17 @@ function Items() {
     const name = String(fields.get('name')).trim()
     const raw = String(fields.get('url')).trim()
     const url = shoppingLink(raw)
-    if (!name) return setError('Enter an item name.')
-    if (raw && !url) return setError('Use a valid http or https shopping link without credentials.')
+    if (!name) return setFormError('Enter an item name.')
+    if (raw && !url) return setFormError('Use a valid http or https shopping link without credentials.')
     const values = { name, shopping_url: url?.href ?? null, notes: String(fields.get('notes')).trim() }
     setBusy(true)
     const table = db.from('wishlist_items')
     const result = await (edit ? table.update(values).eq('id', edit.id) : table.insert(values)).select().single<Item>()
     setBusy(false)
-    if (result.error) return setError('Could not save the item. Please try again.')
+    if (result.error) return setFormError('Could not save the item. Please try again.')
     const saved = result.data
     setItems(list => edit ? list!.map(i => i.id === edit.id ? saved : i) : [saved, ...list!])
-    form.reset()
+    dialog.current?.close()
     setEdit(null)
     setError('')
   }
@@ -110,19 +81,29 @@ function Items() {
 
   if (!items) return <p role="status">{error || 'Loading items…'}</p>
   return <>
-    <form key={edit?.id ?? 'new'} onSubmit={e => { e.preventDefault(); void save(e.currentTarget) }}>
-      <fieldset disabled={busy} className="wish-panel">
-        <label>Item name<input name="name" required maxLength={160} defaultValue={edit?.name} /></label>
-        <label>Shopping link (optional)<input name="url" type="url" placeholder="https://" maxLength={4096} defaultValue={edit?.shopping_url ?? ''} /></label>
-        <label>Notes (optional)<textarea name="notes" rows={2} maxLength={2000} defaultValue={edit?.notes} /></label>
-        <div>
-          <button className="primary">{edit ? 'Save changes' : 'Add item'}</button>
-          {edit && <button type="button" onClick={() => { setEdit(null); setError('') }}>Cancel</button>}
-        </div>
-      </fieldset>
-    </form>
+    <div className="wish-row">
+      <h1>Wishlist</h1>
+      <button className="add-wish" aria-label="Add item" aria-haspopup="dialog" disabled={busy}
+        onClick={() => openEditor(null)}>+</button>
+    </div>
+    <dialog ref={dialog} className="item-modal" aria-labelledby="item-title"
+      onCancel={e => { if (busy) e.preventDefault() }}
+      onClose={e => { e.currentTarget.querySelector('form')?.reset(); setEdit(null); setFormError('') }}>
+      <form key={edit?.id ?? 'new'} onSubmit={e => { e.preventDefault(); void save(e.currentTarget) }}>
+        <fieldset disabled={busy} className="wish-panel">
+          <h2 id="item-title">{edit ? 'Edit item' : 'Add item'}</h2>
+          <label>Item name<input name="name" required maxLength={160} defaultValue={edit?.name} /></label>
+          <label>Shopping link (optional)<input name="url" type="url" placeholder="https://" maxLength={4096} defaultValue={edit?.shopping_url ?? ''} /></label>
+          <label>Notes (optional)<textarea name="notes" rows={2} maxLength={2000} defaultValue={edit?.notes} /></label>
+          {formError && <p role="alert">{formError}</p>}
+          <div>
+            <button className="primary">{edit ? 'Save changes' : 'Add item'}</button>
+            <button type="button" onClick={() => dialog.current?.close()}>Cancel</button>
+          </div>
+        </fieldset>
+      </form>
+    </dialog>
     {error && <p role="alert">{error}</p>}
-    <p>{items.length === 0 ? 'Your wishlist is empty.' : items.length + (items.length === 1 ? ' item' : ' items')}</p>
     {items.map(item => {
       const link = shoppingLink(item.shopping_url ?? '')
       return <article className="wish-row" key={item.id}>
@@ -132,11 +113,7 @@ function Items() {
           {item.notes && <p>{item.notes}</p>}
         </div>
         <div>
-          <button disabled={busy} onClick={() => {
-            setEdit(item)
-            setError('')
-            document.querySelector<HTMLInputElement>('.wishlist input')?.form?.scrollIntoView({ block: 'center' })
-          }}>Edit</button>
+          <button disabled={busy} onClick={() => openEditor(item)}>Edit</button>
           <button disabled={busy} onClick={() => remove(item)}>Delete</button>
         </div>
       </article>

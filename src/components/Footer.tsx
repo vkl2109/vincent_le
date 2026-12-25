@@ -1,3 +1,4 @@
+import { AccountButton } from './Account'
 import { contact, socials } from '../data/content'
 import { Icon } from './Icon'
 import styles from './Footer.module.css'
@@ -10,7 +11,7 @@ export function Footer() {
           <p className={styles.lead}>Have a project in mind?</p>
           <a href={`mailto:${contact.email}`}>{contact.email}</a>
           <a href={contact.phoneHref}>{contact.phoneDisplay}</a>
-          <a href="/wishlist">Sign in</a>
+          <AccountButton />
         </div>
         <ul className={styles.socials}>
           {socials.map((s) => (
