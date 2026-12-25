@@ -115,8 +115,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   )
 }
 
-export function OwnerOnly({ children }: { children: ReactNode }) {
-  return useContext(Account).state === 'owner' ? children : null
+export function OwnerOnly({ children, loading }: { children: ReactNode; loading?: ReactNode }) {
+  const { state } = useContext(Account)
+  if (state === 'loading') return loading ?? null
+  return state === 'owner' ? children : null
 }
 
 export function AccountButton({ beforeAction }: { beforeAction?: () => void }) {

@@ -16,13 +16,52 @@ function shoppingLink(value: string) {
   return null
 }
 
+function WishlistHeader({ onAdd, busy }: { onAdd?: () => void; busy?: boolean }) {
+  return (
+    <div className="wish-row">
+      <h1>Wishlist</h1>
+      <button className="add-wish" aria-label="Add item" aria-haspopup="dialog" disabled={!onAdd || busy}
+        onClick={onAdd}>
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M4 12h16M12 4v16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      </button>
+    </div>
+  )
+}
+
+function WishlistLoading() {
+  return <>
+    <WishlistHeader />
+    <div role="status" aria-label="Loading wishlist" className="wish-skeletons">
+      {[62, 48, 74].map(width => (
+        <div className="wish-card" aria-hidden="true" key={width}>
+          <div>
+            <span style={{ width: width + '%' }} />
+            <span className="skeleton-link" />
+          </div>
+          <div className="wish-row">
+            <span className="skeleton-price" />
+            <div className="wish-actions"><span /><span /></div>
+          </div>
+        </div>
+      ))}
+      <div className="wish-total wish-row" aria-hidden="true">
+        <span className="skeleton-price" /><span />
+      </div>
+    </div>
+  </>
+}
+
 export function WishlistPage() {
-  return <OwnerOnly>
+  return (
     <section className="wishlist">
       <title>Wishlist · Vincent Le</title>
-      <Items />
+      <OwnerOnly loading={<WishlistLoading />}>
+        <Items />
+      </OwnerOnly>
     </section>
-  </OwnerOnly>
+  )
 }
 
 function Items() {
@@ -88,19 +127,13 @@ function Items() {
     setError('')
   }
 
-  if (!items) return <p role="status">{error || 'Loading items…'}</p>
+  if (!items) return error
+    ? <><WishlistHeader /><p role="alert">{error}</p></>
+    : <WishlistLoading />
   const total = items.reduce((sum, item) => sum + (item.price_cents ?? 0), 0)
   const missing = items.filter(item => item.price_cents == null).length
   return <>
-    <div className="wish-row">
-      <h1>Wishlist</h1>
-      <button className="add-wish" aria-label="Add item" aria-haspopup="dialog" disabled={busy}
-        onClick={() => openEditor(null)}>
-        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none">
-          <path d="M4 12h16M12 4v16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        </svg>
-      </button>
-    </div>
+    <WishlistHeader onAdd={() => openEditor(null)} busy={busy} />
     <dialog ref={dialog} className="item-modal" aria-labelledby="item-title"
       onCancel={e => { if (busy) e.preventDefault() }}
       onClose={e => { e.currentTarget.querySelector('form')?.reset(); setEdit(null); setFormError('') }}>

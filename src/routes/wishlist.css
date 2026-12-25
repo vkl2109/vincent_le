@@ -55,3 +55,19 @@
 .wish-total { padding: 1rem .25rem; border-top: 1px solid var(--rule); }
 .wish-total .wish-row { font-size: var(--step-1); }
 .wish-total p { font-size: .9rem; margin-top: .35rem; }
+
+.wish-skeletons { display: grid; gap: inherit; }
+.wish-skeletons span {
+  display: block;
+  width: 7rem;
+  height: 1.35rem;
+  background: var(--rule);
+  border-radius: .45rem;
+}
+.wish-skeletons .skeleton-link { width: 36%; height: 1rem; margin-block: .75rem .5rem; }
+.wish-skeletons .skeleton-price { width: 5rem; }
+.wish-skeletons .wish-actions span { width: 44px; height: 44px; border-radius: .8rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .wish-skeletons span { animation: wish-pulse 1.4s ease-in-out infinite alternate; }
+}
+@keyframes wish-pulse { from { opacity: .45; } to { opacity: .95; } }
