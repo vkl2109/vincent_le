@@ -1,12 +1,6 @@
 import { useEffect, useState } from 'react'
-import { createClient } from '@supabase/supabase-js'
+import { db, signInWithGoogle } from '../auth'
 import './wishlist.css'
-
-const db = createClient(
-  'https://qpygzecioddopfvegved.supabase.co',
-  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-  { auth: { flowType: 'pkce', storageKey: 'vincent-wishlist' } },
-)
 
 type Item = { id: string; name: string; shopping_url: string | null; notes: string }
 
@@ -43,10 +37,7 @@ export function WishlistPage() {
   }, [])
 
   async function login() {
-    const { error } = await db.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: location.origin + '/wishlist', queryParams: { prompt: 'select_account' } },
-    })
+    const { error } = await signInWithGoogle()
     if (error) setState('error')
   }
 

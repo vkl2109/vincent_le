@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/hanken-grotesk'
 import './styles/global.css'
+import './authReturn'
 import { App } from './App'
 
 const root = document.getElementById('root')
