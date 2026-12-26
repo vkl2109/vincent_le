@@ -14,3 +14,10 @@ Keep database migrations, SQL functions, RLS policies, grants, triggers, schedul
 2. Deploy those changes through Supabase MCP in the same task. Verify that the project URL matches `https://qpygzecioddopfvegved.supabase.co` (vincentle2021) before writing. Do not rely on the connector name. Apply pending migrations in order, deploy affected Edge Functions including shared dependencies, and verify production.
 3. Keep the existing client working during rollout. Deploy and verify backend prerequisites before pushing a frontend that depends on them. For frontend-only changes, skip Supabase deployment.
 4. Report commits and verification for each affected repository. If backend access or deployment is blocked, report what remains pending. A frontend push or Vercel build does not deploy Supabase. Do not rely on GitHub Actions or local hooks for backend releases.
+
+## Endpoint test requirements
+
+- Use Node 24, `npm ci` and `npx playwright install chromium` (or set CHROMIUM_PATH to a local Chromium executable). Run `npm test` and `npm run build` plus `npm run lint` before pushing.
+- Add browser assertions for every new API method, path or action, including the outbound payload and user-visible result. Exercise loading, empty, denied, failure and retry states where applicable. Keep test credentials synthetic and intercept external network calls. Never run test writes against production.
+- `npm run test:coverage` compares Playwright traffic with the source inventory. Update tests/inventory.mjs for new transport or dispatch patterns. `npm run test:client` runs Vitest, Testing Library and MSW checks.
+- For API changes, add matching tests in vkl2109/vincentle_backend and run `node tests/api/check-all.mjs` there with all five checkouts.
