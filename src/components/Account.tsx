@@ -34,7 +34,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       // Run outside the auth callback so the session lock is released first.
       setTimeout(async () => {
         if (!active || version !== check) return
-        const result = await db.rpc('is_wishlist_owner')
+        const result = await db.functions.invoke<boolean>('api/vincent/owner', { method: 'GET' })
         if (active && version === check)
           setState(result.error ? 'error' : result.data === true ? 'owner' : 'denied')
       }, 0)

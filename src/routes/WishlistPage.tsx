@@ -84,9 +84,9 @@ function Items() {
   const [error, setError] = useState('')
   useEffect(() => {
     let active = true
-    db.from('wishlist_items').select('*').order('created_at', { ascending: false }).then(result => {
+    db.functions.invoke<Item[]>("api/vincent/wishlist", { method: "GET" }).then(result => {
       if (!active) return
-      if (result.error) setError('Could not load items. Refresh to try again.')
+      if (result.error || !result.data) setError('Could not load items. Refresh to try again.')
       else setItems(result.data)
     })
     return () => { active = false }
@@ -105,10 +105,12 @@ function Items() {
     const cents = price ? Math.round(Number(price) * 100) : null
     const values = { name, price_cents: cents, shopping_url: url?.href ?? null, notes: String(fields.get('notes')).trim() }
     setBusy(true)
-    const table = db.from('wishlist_items')
-    const result = await (edit ? table.update(values).eq('id', edit.id) : table.insert(values)).select().single<Item>()
+    const result = await db.functions.invoke<Item>(
+      edit ? `api/vincent/wishlist/${edit.id}` : "api/vincent/wishlist",
+      { method: edit ? "PATCH" : "POST", body: values },
+    )
     setBusy(false)
-    if (result.error) return setFormError('Could not save the item. Please try again.')
+    if (result.error || !result.data) return setFormError('Could not save the item. Please try again.')
     const saved = result.data
     setItems(list => edit ? list!.map(i => i.id === edit.id ? saved : i) : [saved, ...list!])
     dialog.current?.close()
@@ -119,9 +121,9 @@ function Items() {
   async function remove(item: Item) {
     setDeleteError('')
     setBusy(true)
-    const result = await db.from('wishlist_items').delete().eq('id', item.id).select('id').single()
+    const result = await db.functions.invoke(`api/vincent/wishlist/${item.id}`, { method: "DELETE" })
     setBusy(false)
-    if (result.error) return setDeleteError('Could not delete the item. Please try again.')
+    if (result.error || !result.data) return setDeleteError('Could not delete the item. Please try again.')
     setItems(list => list!.filter(i => i.id !== item.id))
     confirmation.current?.close()
     setError('')
