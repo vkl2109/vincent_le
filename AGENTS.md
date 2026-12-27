@@ -25,3 +25,7 @@ Keep database migrations, SQL functions, RLS policies, grants, triggers, schedul
 ## Generated API contracts
 
 Use the scoped api.generated.d.ts produced by vincentle_backend/scripts/sync-clients.mjs; never hand-edit or duplicate API response types. Call the generated operations through the existing typed transport. Preserve all auth/session boundaries; wedding browser operations continue through the signed-cookie Vercel gateway. On a contract change, regenerate all affected clients, typecheck and run the complete five-repository backend test:all gate. Push coordinated changes only after successful checks and verify the backend release through Supabase MCP per backend AGENTS.md. Do not modify the Swift compatibility API to satisfy web client typing.
+
+## Web client structure
+
+Keep provider setup in `src/main.tsx`, page composition in `src/routes/` and reusable UI in `src/components/`. Use `src/auth.ts` for the Supabase session, `src/api.ts` for authenticated HTTP, and `src/data.ts` for typed endpoint calls. Keep generated contracts at the path configured by the backend sync script. The browser inventory checks endpoint placement.

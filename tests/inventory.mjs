@@ -6,6 +6,7 @@ function inspect(node) {
   if (ts.isCallExpression(node)) {
     const name = node.expression.getText();
     if (/^api\.(GET|POST|PATCH|DELETE)$/.test(name)) {
+      assert.equal(node.getSourceFile().fileName, "src/data.ts", "Keep endpoint calls in src/data.ts");
       const path = node.arguments[0];
       assert.ok(ts.isStringLiteralLike(path), "API paths must be static");
       endpoints.add(name.slice(4) + " " + path.text.slice(1).replace("{id}", ":id"));
@@ -13,7 +14,7 @@ function inspect(node) {
     if (name.endsWith(".functions.invoke") || name === "fetch")
       throw Error("Use typed API transport: " + node.getText());
     if (name === "globalThis.fetch")
-      assert.match(node.getSourceFile().fileName, /(?:auth\.tsx?|data\.ts)$/);
+      assert.match(node.getSourceFile().fileName, /^src\/api\.ts$/);
   }
   ts.forEachChild(node, inspect);
 }

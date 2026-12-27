@@ -6,7 +6,8 @@ const server = setupServer();
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
-import { api, db } from "../src/auth.ts";
+import { api } from "../src/api.ts";
+import { db } from "../src/auth.ts";
 import { AccountProvider, OwnerOnly } from "../src/components/Account.tsx";
 import { MemoryRouter } from "react-router";
 HTMLDialogElement.prototype.showModal = function () {

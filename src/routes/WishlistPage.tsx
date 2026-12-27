@@ -1,10 +1,8 @@
-import type { operations } from "../api.generated";
 import { useEffect, useRef, useState } from 'react'
-import { api } from '../auth'
+import { wishlist, type Item } from "../data";
 import { OwnerOnly } from '../components/Account'
 import './wishlist.css'
 
-type Item = operations["get_vincent_wishlist"]["responses"][200]["content"]["application/json"][number]
 
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 
@@ -85,7 +83,7 @@ function Items() {
   const [error, setError] = useState('')
   useEffect(() => {
     let active = true
-    api.GET("/vincent/wishlist").then(result => {
+    wishlist.list().then(result => {
       if (!active) return
       if (result.error || !result.data) setError('Could not load items. Refresh to try again.')
       else setItems(result.data)
@@ -106,8 +104,8 @@ function Items() {
     const cents = price ? Math.round(Number(price) * 100) : null
     const values = { name, price_cents: cents, shopping_url: url?.href ?? null, notes: String(fields.get('notes')).trim() }
     setBusy(true)
-    const result = edit ? await api.PATCH("/vincent/wishlist/{id}", { params: { path: { id: edit.id } }, body: values })
-      : await api.POST("/vincent/wishlist", { body: values })
+    const result = edit ? await wishlist.update(edit.id, values)
+      : await wishlist.create(values)
     setBusy(false)
     if (result.error || !result.data) return setFormError('Could not save the item. Please try again.')
     const saved = result.data
@@ -120,7 +118,7 @@ function Items() {
   async function remove(item: Item) {
     setDeleteError('')
     setBusy(true)
-    const result = await api.DELETE("/vincent/wishlist/{id}", { params: { path: { id: item.id } } })
+    const result = await wishlist.remove(item.id)
     setBusy(false)
     if (result.error || !result.data) return setDeleteError('Could not delete the item. Please try again.')
     setItems(list => list!.filter(i => i.id !== item.id))
