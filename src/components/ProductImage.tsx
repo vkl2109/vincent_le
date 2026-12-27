@@ -1,15 +1,10 @@
 import { useState } from "react";
 
-export function ProductImage({ link }: { link: URL }) {
+export function ProductImage({ src }: { src: string }) {
   const [failed, setFailed] = useState(false);
-  if (failed || !link.hostname.includes(".") || /(?:\.local|\.localhost|\.\d+)$/i.test(link.hostname))
+  const url = URL.parse(src);
+  if (failed || !url || url.protocol !== "https:" || url.username || url.password || url.port)
     return null;
-
-  // Only send the product path to the preview service, never tracking or session parameters.
-  const page = link.origin + link.pathname;
-  const src = link.protocol === "https:" && /\.(?:avif|gif|jpe?g|png|webp)$/i.test(link.pathname)
-    ? link.href
-    : "https://api.microlink.io/?" + new URLSearchParams({ url: page, embed: "image.url" });
 
   return (
     <img

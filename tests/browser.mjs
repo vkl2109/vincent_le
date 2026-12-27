@@ -51,11 +51,10 @@ try {
     const req = route.request(),
       url = new URL(req.url()),
       method = req.method();
-    if (url.hostname === "api.microlink.io") {
-      const product = url.searchParams.get("url");
-      if (product === "https://shop.example.com/missing")
+    if (url.hostname === "images.example.com") {
+      if (url.pathname === "/missing.jpg")
         return route.fulfill({ status: 404 });
-      if (product === "https://shop.example.com/book" && url.searchParams.get("embed") === "image.url" && !req.headers().referer)
+      if (url.pathname === "/book.jpg" && !req.headers().authorization && !req.headers().referer)
         return route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"/>' });
       return route.abort();
     }
@@ -113,7 +112,9 @@ try {
         notes: "",
         shopping_url: key.startsWith("POST") ? "https://shop.example.com/book?tracking=1#details" : "https://shop.example.com/missing",
       });
-      return (rows[0] = { ...data, id });
+      const image_url = key.startsWith("POST")
+        ? "https://images.example.com/book.jpg" : "https://images.example.com/missing.jpg";
+      return (rows[0] = { ...data, id, image_url });
     }
     if (key === "DELETE " + list + "/:id") return rows.pop();
     // VIDEO_API

@@ -89,6 +89,7 @@ export interface operations {
                         price_cents: number | null;
                         notes: string;
                         shopping_url: string | null;
+                        image_url: string | null;
                     };
                 };
             };
@@ -151,6 +152,7 @@ export interface operations {
                         price_cents: number | null;
                         notes: string;
                         shopping_url: string | null;
+                        image_url: string | null;
                     };
                 };
             };
@@ -245,6 +247,7 @@ export interface operations {
                         price_cents: number | null;
                         notes: string;
                         shopping_url: string | null;
+                        image_url: string | null;
                     }[];
                 };
             };
@@ -305,6 +308,7 @@ export interface operations {
                         price_cents: number | null;
                         notes: string;
                         shopping_url: string | null;
+                        image_url: string | null;
                     };
                 };
             };

@@ -165,7 +165,7 @@ function Items() {
     {items.map(item => {
       const link = shoppingLink(item.shopping_url ?? '')
       return <article className="wish-card" key={item.id}>
-        {link && <ProductImage key={link.href} link={link} />}
+        {link && item.image_url && <ProductImage key={item.image_url} src={item.image_url} />}
         <div>
           <h2>{item.name}</h2>
           {link && <a href={link.href} target="_blank" rel="noopener noreferrer">{link.hostname} ↗</a>}
