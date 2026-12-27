@@ -2,7 +2,7 @@ import { ProductImage } from "../components/ProductImage";
 import { useWishlist } from "../hooks/useWishlist";
 import { useRef, useState } from 'react'
 import type { Item } from "../data";
-import { OwnerOnly } from '../components/Account'
+import { OwnerOnly, WishlistAccess } from '../components/Account'
 import './wishlist.css'
 
 
@@ -21,12 +21,14 @@ function WishlistHeader({ onAdd, busy }: { onAdd?: () => void; busy?: boolean })
   return (
     <div className="wish-row">
       <h1>Wishlist</h1>
-      <button className="add-wish" aria-label="Add item" aria-haspopup="dialog" disabled={!onAdd || busy}
-        onClick={onAdd}>
-        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none">
-          <path d="M4 12h16M12 4v16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        </svg>
-      </button>
+      <OwnerOnly>
+        <button className="add-wish" aria-label="Add item" aria-haspopup="dialog" disabled={!onAdd || busy}
+          onClick={onAdd}>
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M4 12h16M12 4v16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </button>
+      </OwnerOnly>
     </div>
   )
 }
@@ -58,9 +60,9 @@ export function WishlistPage() {
   return (
     <section className="wishlist">
       <title>Wishlist · Vincent Le</title>
-      <OwnerOnly loading={<WishlistLoading />}>
+      <WishlistAccess loading={<WishlistLoading />}>
         <Items />
-      </OwnerOnly>
+      </WishlistAccess>
     </section>
   )
 }
@@ -126,41 +128,43 @@ function Items() {
   const missing = items.filter(item => item.price_cents == null).length
   return <>
     <WishlistHeader onAdd={() => openEditor(null)} busy={busy} />
-    <dialog ref={dialog} className="item-modal" aria-labelledby="item-title"
-      onCancel={e => { if (busy) e.preventDefault() }}
-      onClose={e => { e.currentTarget.querySelector('form')?.reset(); setEdit(null); setFormError('') }}>
-      <form key={edit?.id ?? 'new'} onSubmit={e => { e.preventDefault(); void save(e.currentTarget) }}>
-        <fieldset disabled={busy} className="wish-panel">
-          <h2 id="item-title">{edit ? 'Edit item' : 'Add item'}</h2>
-          <label>Item name<input name="name" required maxLength={160} defaultValue={edit?.name} /></label>
-          <label>Price in USD (optional)
-            <input name="price" inputMode="decimal" placeholder="0.00"
-              defaultValue={edit?.price_cents == null ? '' : (edit.price_cents / 100).toFixed(2)} />
-          </label>
-          <label>Shopping link (optional)<input name="url" type="url" placeholder="https://" maxLength={4096} defaultValue={edit?.shopping_url ?? ''} /></label>
-          <label>Notes (optional)<textarea name="notes" rows={2} maxLength={2000} defaultValue={edit?.notes} /></label>
-          {formError && <p role="alert">{formError}</p>}
-          <div>
-            <button className="primary">{edit ? 'Save changes' : 'Add item'}</button>
-            <button type="button" onClick={() => dialog.current?.close()}>Cancel</button>
+    <OwnerOnly>
+      <dialog ref={dialog} className="item-modal" aria-labelledby="item-title"
+        onCancel={e => { if (busy) e.preventDefault() }}
+        onClose={e => { e.currentTarget.querySelector('form')?.reset(); setEdit(null); setFormError('') }}>
+        <form key={edit?.id ?? 'new'} onSubmit={e => { e.preventDefault(); void save(e.currentTarget) }}>
+          <fieldset disabled={busy} className="wish-panel">
+            <h2 id="item-title">{edit ? 'Edit item' : 'Add item'}</h2>
+            <label>Item name<input name="name" required maxLength={160} defaultValue={edit?.name} /></label>
+            <label>Price in USD (optional)
+              <input name="price" inputMode="decimal" placeholder="0.00"
+                defaultValue={edit?.price_cents == null ? '' : (edit.price_cents / 100).toFixed(2)} />
+            </label>
+            <label>Shopping link (optional)<input name="url" type="url" placeholder="https://" maxLength={4096} defaultValue={edit?.shopping_url ?? ''} /></label>
+            <label>Notes (optional)<textarea name="notes" rows={2} maxLength={2000} defaultValue={edit?.notes} /></label>
+            {formError && <p role="alert">{formError}</p>}
+            <div>
+              <button className="primary">{edit ? 'Save changes' : 'Add item'}</button>
+              <button type="button" onClick={() => dialog.current?.close()}>Cancel</button>
+            </div>
+          </fieldset>
+        </form>
+      </dialog>
+      <dialog ref={confirmation} className="item-modal" aria-labelledby="delete-title"
+        onCancel={e => { if (busy) e.preventDefault() }}
+        onClose={() => { setPending(null); setDeleteError('') }}>
+        <div className="wish-panel">
+          <h2 id="delete-title">Delete item?</h2>
+          <p>Remove “{pending?.name}” from your wishlist? This can’t be undone.</p>
+          {deleteError && <p role="alert">{deleteError}</p>}
+          <div className="wish-actions">
+            <button disabled={busy} onClick={() => confirmation.current?.close()}>Cancel</button>
+            <button className="confirm-delete" disabled={busy || !pending}
+              onClick={() => pending && remove(pending)}>{busy ? 'Deleting…' : 'Delete'}</button>
           </div>
-        </fieldset>
-      </form>
-    </dialog>
-    <dialog ref={confirmation} className="item-modal" aria-labelledby="delete-title"
-      onCancel={e => { if (busy) e.preventDefault() }}
-      onClose={() => { setPending(null); setDeleteError('') }}>
-      <div className="wish-panel">
-        <h2 id="delete-title">Delete item?</h2>
-        <p>Remove “{pending?.name}” from your wishlist? This can’t be undone.</p>
-        {deleteError && <p role="alert">{deleteError}</p>}
-        <div className="wish-actions">
-          <button disabled={busy} onClick={() => confirmation.current?.close()}>Cancel</button>
-          <button className="confirm-delete" disabled={busy || !pending}
-            onClick={() => pending && remove(pending)}>{busy ? 'Deleting…' : 'Delete'}</button>
         </div>
-      </div>
-    </dialog>
+      </dialog>
+    </OwnerOnly>
     {error}
     {items.map(item => {
       const link = shoppingLink(item.shopping_url ?? '')
@@ -173,22 +177,24 @@ function Items() {
         </div>
         <div className="wish-row">
           <strong>{item.price_cents == null ? 'No price' : usd.format(item.price_cents / 100)}</strong>
-          <div className="wish-actions">
-            <button title="Edit" aria-label={'Edit ' + item.name} aria-haspopup="dialog"
-              disabled={busy} onClick={() => openEditor(item)}>
-              <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m4 16 12-12a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4" />
-              </svg>
-            </button>
-            <button title="Delete" className="trash" aria-label={'Delete ' + item.name} aria-haspopup="dialog"
-              disabled={busy} onClick={() => { setPending(item); confirmation.current?.showModal() }}>
-              <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
-              </svg>
-            </button>
-          </div>
+          <OwnerOnly>
+            <div className="wish-actions">
+              <button title="Edit" aria-label={'Edit ' + item.name} aria-haspopup="dialog"
+                disabled={busy} onClick={() => openEditor(item)}>
+                <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m4 16 12-12a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4" />
+                </svg>
+              </button>
+              <button title="Delete" className="trash" aria-label={'Delete ' + item.name} aria-haspopup="dialog"
+                disabled={busy} onClick={() => { setPending(item); confirmation.current?.showModal() }}>
+                <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+                </svg>
+              </button>
+            </div>
+          </OwnerOnly>
         </div>
       </article>
     })}

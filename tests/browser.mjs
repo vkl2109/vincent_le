@@ -45,7 +45,7 @@ try {
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).click();
   const calls = [];
-  let denied = false,
+  let viewer = false, denied = false,
     fail = false;
   await page.route("**/*", async (route) => {
     const req = route.request(),
@@ -100,7 +100,7 @@ try {
     list = "vincent/wishlist";
   let rows = [];
   async function respond(key, data) {
-    if (key === "GET " + access) return !denied;
+    if (key === "GET " + access) return viewer ? "viewer" : !denied;
     if (key === "GET " + list) {
       await new Promise((resolve) => setTimeout(resolve, 200));
       return rows;
@@ -177,6 +177,20 @@ try {
   assert.equal(calls.filter((c) => c.key === "GET " + list).length, reads);
   denied = false;
 
+  viewer = true;
+  rows = [{ id, name: "Visible book", notes: "Gift", shopping_url: "https://shop.example.com/book", image_url: null, price_cents: 1250 }];
+  const beforeViewer = calls.length;
+  await page.reload();
+  await page.getByText("Visible book").waitFor();
+  await find(".wish-card a[href='https://shop.example.com/book']").waitFor();
+  assert.match(await find(".wish-total").innerText(), /12\.50/);
+  assert.equal(await find(".wishlist button, .wishlist dialog, .account-modal[open]").count(), 0);
+  assert.ok(calls.slice(beforeViewer).every(({ key }) => key.startsWith("GET ")));
+  viewer = false;
+  denied = true;
+  await page.reload();
+  await page.getByText("This account does not have access.").waitFor();
+  assert.equal(await find(".wish-card").count(), 0);
   assert.deepEqual(seen, endpoints);
   assert.deepEqual(errors, []);
   console.log("Browser coverage", JSON.stringify([...seen].sort()));

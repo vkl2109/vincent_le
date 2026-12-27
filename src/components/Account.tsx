@@ -5,7 +5,7 @@ import { ownerAccess } from "../data";
 import { db, signInWithGoogle } from '../auth'
 import './account.css'
 
-type Access = 'loading' | 'guest' | 'owner' | 'denied' | 'error'
+type Access = 'loading' | 'guest' | 'owner' | 'viewer' | 'denied' | 'error'
 const Account = createContext<{ state: Access; act: () => void; busy: boolean }>({
   state: 'loading', act: () => {}, busy: false,
 })
@@ -45,14 +45,16 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     gcTime: 0,
   });
   const state: Access = uid === null ? "guest" : permission.isPending ? "loading"
-    : permission.isError ? "error" : permission.data === true ? "owner" : "denied";
+    : permission.isError ? "error" : permission.data === true ? "owner"
+    : permission.data === "viewer" ? "viewer" : "denied";
+  const canView = state === "owner" || state === "viewer";
 
   useEffect(() => {
     // Supabase can emit SIGNED_OUT before the router finishes leaving /wishlist.
     if (!wishlist) leavingWishlist.current = false
-    if (wishlist && !leavingWishlist.current && state !== 'loading' && state !== 'owner') dialog.current?.showModal()
+    if (wishlist && !leavingWishlist.current && state !== 'loading' && !canView) dialog.current?.showModal()
     else dialog.current?.close()
-  }, [state, wishlist])
+  }, [state, wishlist, canView])
 
   function act() {
     setMessage('')
@@ -100,19 +102,25 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       </dialog>
       <dialog ref={dialog} className="account-modal" aria-label="Sign in" onClose={() => {
         setMessage('')
-        if (wishlist && state !== 'owner') void navigate('/', { replace: true })
+        if (wishlist && !canView) void navigate('/', { replace: true })
       }}>
         <button className="account-close" aria-label="Close" onClick={() => dialog.current?.close()}>×</button>
         {state === 'denied' && <p>This account does not have access.</p>}
         {state === 'error' && <p>Could not verify your account. <button onClick={() => permission.refetch()}>Retry</button></p>}
         {message && <p role="alert">{message}</p>}
-        {state !== 'owner' && <button className="google-login" disabled={busy} onClick={login}>
+        {!canView && <button className="google-login" disabled={busy} onClick={login}>
           <GoogleLogo />
           Sign in with Google
         </button>}
       </dialog>
     </Account.Provider>
   )
+}
+
+export function WishlistAccess({ children, loading }: { children: ReactNode; loading: ReactNode }) {
+  const { state } = useContext(Account)
+  if (state === 'loading') return loading
+  return state === 'owner' || state === 'viewer' ? children : null
 }
 
 export function OwnerOnly({ children, loading }: { children: ReactNode; loading?: ReactNode }) {

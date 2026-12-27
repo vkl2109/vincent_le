@@ -196,7 +196,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": boolean;
+                    "application/json": boolean | "viewer";
                 };
             };
             /** @description Instance rate limit reached */
