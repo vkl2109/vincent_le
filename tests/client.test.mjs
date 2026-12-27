@@ -78,3 +78,31 @@ test("access failure keeps private content hidden", async () => {
     db.auth.onAuthStateChange = previous;
   }
 });
+
+test("account changes discard private lists and the old permission", async () => {
+  const client = new QueryClient();
+  const root = createRoot(document.body.appendChild(document.createElement("main")));
+  const previous = db.auth.onAuthStateChange;
+  let emit;
+  db.auth.onAuthStateChange = callback => {
+    emit = id => callback("SIGNED_IN", { user: { id } });
+    emit("first");
+    return { data: { subscription: { unsubscribe() {} } } };
+  };
+  let allowed = true;
+  server.use(http.get(endpoint + "vincent/owner", () => HttpResponse.json(allowed)));
+  try {
+    await act(async () => root.render(h(QueryClientProvider, { client }, h(MemoryRouter, null, h(AccountProvider, null, h(OwnerOnly, { loading: "Loading" }, "Secret"))))));
+    await screen.findByText("Secret");
+    client.setQueryData(["wishlist", "private"], ["First user"]);
+    allowed = false;
+    await act(async () => emit("second"));
+    expect(screen.queryByText("Secret")).toBeNull();
+    expect(client.getQueryData(["wishlist", "private"])).toBeUndefined();
+    expect(client.getQueryData(["access", "first"])).toBeUndefined();
+  } finally {
+    await act(async () => root.unmount());
+    db.auth.onAuthStateChange = previous;
+    client.clear();
+  }
+});

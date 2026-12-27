@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useWishlist } from "../hooks/useWishlist";
 import { useRef, useState } from 'react'
-import { wishlist, type Item, type WishInput } from "../data";
+import type { Item } from "../data";
 import { OwnerOnly } from '../components/Account'
 import './wishlist.css'
 
@@ -78,16 +78,11 @@ function Items() {
   }
 
   const [edit, setEdit] = useState<Item | null>(null);
-  const client = useQueryClient();
-  const { data: items, isError } = useQuery({
-    queryKey: ["wishlist"], queryFn: wishlist.list, gcTime: 0,
-  });
-  const error = isError ? "Could not load items. Refresh to try again." : "";
-  const write = useMutation({
-    mutationFn: (values: WishInput) => edit ? wishlist.update(edit.id, values) : wishlist.create(values),
-  });
-  const deletion = useMutation({ mutationFn: wishlist.remove });
-  const busy = write.isPending || deletion.isPending;
+  const { list, write, deletion, busy } = useWishlist();
+  const items = list.data;
+  const error = list.isError && <p role="alert">
+    Could not load items. <button disabled={list.isFetching} onClick={() => list.refetch()}>Retry</button>
+  </p>;
 
   function save(form: HTMLFormElement) {
     const fields = new FormData(form)
@@ -101,11 +96,8 @@ function Items() {
       return setFormError('Enter a price from 0 to 21,474,836.47 with up to two decimal places.')
     const cents = price ? Math.round(Number(price) * 100) : null
     const values = { name, price_cents: cents, shopping_url: url?.href ?? null, notes: String(fields.get('notes')).trim() }
-    write.mutate(values, {
-      onSuccess(saved) {
-        client.setQueryData<Item[]>(["wishlist"], list => list && (edit
-          ? list.map(item => item.id === saved.id ? saved : item)
-          : [saved, ...list]));
+    write.mutate({ id: edit?.id, values }, {
+      onSuccess() {
         dialog.current?.close();
         setEdit(null);
       },
@@ -117,7 +109,6 @@ function Items() {
     setDeleteError("");
     deletion.mutate(item.id, {
       onSuccess() {
-        client.setQueryData<Item[]>(["wishlist"], list => list?.filter(i => i.id !== item.id));
         confirmation.current?.close();
       },
       onError: () => setDeleteError("Could not delete the item. Please try again."),
@@ -125,7 +116,7 @@ function Items() {
   }
 
   if (!items) return error
-    ? <><WishlistHeader /><p role="alert">{error}</p></>
+    ? <><WishlistHeader />{error}</>
     : <WishlistLoading />
   const total = items.reduce((sum, item) => sum + (item.price_cents ?? 0), 0)
   const missing = items.filter(item => item.price_cents == null).length
@@ -166,7 +157,7 @@ function Items() {
         </div>
       </div>
     </dialog>
-    {error && <p role="alert">{error}</p>}
+    {error}
     {items.map(item => {
       const link = shoppingLink(item.shopping_url ?? '')
       return <article className="wish-card" key={item.id}>

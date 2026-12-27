@@ -136,6 +136,8 @@ try {
   await page.reload();
   await page.getByText(/Could not load items/).waitFor();
   fail = false;
+  await click("Retry");
+  await find('[aria-label="Add item"]:enabled').waitFor();
   denied = true;
   const reads = calls.filter((c) => c.key === "GET " + list).length;
   await page.reload({ waitUntil: "networkidle" });

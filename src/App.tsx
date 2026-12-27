@@ -1,6 +1,5 @@
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { Layout } from './components/Layout'
-import { WishlistPage } from './routes/WishlistPage'
 import { HomePage } from './routes/HomePage'
 import { NotFoundPage } from './routes/NotFoundPage'
 
@@ -8,7 +7,11 @@ const router = createBrowserRouter([
   {
     path: '/',
     Component: Layout,
-    errorElement: <NotFoundPage standalone />,
+    hydrateFallbackElement: <main role="status">Loading…</main>,
+    errorElement: <main role="alert">
+        <h1>This page couldn’t load</h1>
+        <button onClick={() => location.reload()}>Retry</button> <a href="/">Home</a>
+      </main>,
     children: [
       { index: true, Component: HomePage },
       { path: 'about', lazy: async () => ({ Component: (await import('./routes/AboutPage')).AboutPage }) },
@@ -16,7 +19,7 @@ const router = createBrowserRouter([
         path: 'portfolio',
         lazy: async () => ({ Component: (await import('./routes/PortfolioPage')).PortfolioPage }),
       },
-      { path: 'wishlist', Component: WishlistPage },
+      { path: 'wishlist', lazy: async () => ({ Component: (await import('./routes/WishlistPage')).WishlistPage }) },
       { path: '*', Component: NotFoundPage },
     ],
   },

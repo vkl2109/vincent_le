@@ -104,7 +104,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       }}>
         <button className="account-close" aria-label="Close" onClick={() => dialog.current?.close()}>×</button>
         {state === 'denied' && <p>This account does not have access.</p>}
-        {state === 'error' && <p>Could not verify your account.</p>}
+        {state === 'error' && <p>Could not verify your account. <button onClick={() => permission.refetch()}>Retry</button></p>}
         {message && <p role="alert">{message}</p>}
         {state !== 'owner' && <button className="google-login" disabled={busy} onClick={login}>
           <GoogleLogo />

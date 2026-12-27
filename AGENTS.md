@@ -33,3 +33,7 @@ Keep provider setup in `src/main.tsx`, page composition in `src/routes/` and reu
 ## TanStack Query
 
 Use one QueryClientProvider per app, useQuery for server reads and useMutation for writes. Keep form drafts and dialog state local. Update the affected cache from successful replies or refetch the affected query. Keep private data in memory, clear it across account changes, and never persist credentials. Use the existing typed transport and generated contracts. Keep authentication callbacks and user-triggered popups outside background retries.
+
+## Routes and private data
+
+Keep wishlist code lazy and mount useWishlist only inside the authorized view. Clear permission and wishlist queries when accounts change. Test account switches, denied access and retry after a failed read. Reserve the wildcard route for missing URLs and give route failures a recovery action.
