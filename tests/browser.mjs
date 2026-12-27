@@ -73,6 +73,8 @@ try {
       );
       const data = req.postDataJSON() ?? {};
       calls.push({ key, data });
+      if (fail === "revoked" && method === "DELETE")
+        return route.fulfill({ headers, status: 403, json: { error: "denied" } });
       const json = await respond(key, data);
       if (fail === key)
         return route.fulfill({
@@ -128,6 +130,13 @@ try {
   await click("Edit Book");
   await find("[name=name]").fill("Edited");
   await click("Save changes");
+  fail = "revoked";
+  await click("Delete Edited");
+  await click("Delete");
+  await page.getByText(/Wishlist access expired/).waitFor();
+  assert.equal(await find('[aria-label="Edit Edited"]').count(), 0);
+  fail = false;
+  await click("Check access");
   await click("Delete Edited");
   await click("Delete");
   await find('[aria-label="Edit Edited"]').waitFor({ state: "detached" });

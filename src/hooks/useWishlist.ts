@@ -21,5 +21,8 @@ export function useWishlist() {
     mutationFn: wishlist.remove,
     onSuccess: (_, id) => updateCache(items => items.filter(item => item.id !== id)),
   });
-  return { list, write, deletion, busy: write.isPending || deletion.isPending };
+  const denied = [list.error, write.error, deletion.error].some(error =>
+    error && "status" in error && (error.status === 401 || error.status === 403)
+  );
+  return { list, write, deletion, denied, busy: write.isPending || deletion.isPending };
 }

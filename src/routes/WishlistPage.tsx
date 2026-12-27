@@ -78,7 +78,7 @@ function Items() {
   }
 
   const [edit, setEdit] = useState<Item | null>(null);
-  const { list, write, deletion, busy } = useWishlist();
+  const { list, write, deletion, denied, busy } = useWishlist();
   const items = list.data;
   const error = list.isError && <p role="alert">
     Could not load items. <button disabled={list.isFetching} onClick={() => list.refetch()}>Retry</button>
@@ -115,6 +115,9 @@ function Items() {
     });
   }
 
+  if (denied) return <p role="alert">
+    Wishlist access expired. <button onClick={() => location.reload()}>Check access</button>
+  </p>;
   if (!items) return error
     ? <><WishlistHeader />{error}</>
     : <WishlistLoading />
