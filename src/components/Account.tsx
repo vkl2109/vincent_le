@@ -1,3 +1,4 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { ownerAccess } from "../data";
@@ -18,30 +19,33 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const wishlist = pathname.replace(/\/$/, '') === '/wishlist'
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
-  const [state, setState] = useState<Access>('loading')
+  const client = useQueryClient();
+  const [uid, setUid] = useState<string | null>();
   useEffect(() => {
-    let active = true
-    let version = 0
-    let userId: string | undefined
-    const { data } = db.auth.onAuthStateChange((_event, session) => {
-      const check = ++version
-      if (!session) {
-        userId = undefined
-        setState('guest')
-        return
+    let previous: string | null = null;
+    const { data } = db.auth.onAuthStateChange((event, session) => {
+      const id = session?.user.id ?? null;
+      if (previous && previous !== id) {
+        client.removeQueries({ queryKey: ["wishlist"] });
+        client.removeQueries({ queryKey: ["access", previous] });
       }
-      if (userId !== session.user.id) setState('loading')
-      userId = session.user.id
-      // Run outside the auth callback so the session lock is released first.
-      setTimeout(async () => {
-        if (!active || version !== check) return
-        const result = await ownerAccess()
-        if (active && version === check)
-          setState(result.error ? 'error' : result.data === true ? 'owner' : 'denied')
-      }, 0)
-    })
-    return () => { active = false; data.subscription.unsubscribe() }
-  }, [])
+      if (id && previous === id && event === "TOKEN_REFRESHED") {
+        void client.invalidateQueries({ queryKey: ["access", id] });
+      }
+      previous = id;
+      setUid(id);
+    });
+    return () => data.subscription.unsubscribe();
+  }, [client]);
+  const permission = useQuery({
+    queryKey: ["access", uid],
+    queryFn: ownerAccess,
+    enabled: !!uid,
+    retry: false,
+    gcTime: 0,
+  });
+  const state: Access = uid === null ? "guest" : permission.isPending ? "loading"
+    : permission.isError ? "error" : permission.data === true ? "owner" : "denied";
 
   useEffect(() => {
     // Supabase can emit SIGNED_OUT before the router finishes leaving /wishlist.

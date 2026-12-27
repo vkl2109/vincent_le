@@ -29,3 +29,7 @@ Use the scoped api.generated.d.ts produced by vincentle_backend/scripts/sync-cli
 ## Web client structure
 
 Keep provider setup in `src/main.tsx`, page composition in `src/routes/` and reusable UI in `src/components/`. Use `src/auth.ts` for the Supabase session, `src/api.ts` for authenticated HTTP, and `src/data.ts` for typed endpoint calls. Keep generated contracts at the path configured by the backend sync script. The browser inventory checks endpoint placement.
+
+## TanStack Query
+
+Use one QueryClientProvider per app, useQuery for server reads and useMutation for writes. Keep form drafts and dialog state local. Update the affected cache from successful replies or refetch the affected query. Keep private data in memory, clear it across account changes, and never persist credentials. Use the existing typed transport and generated contracts. Keep authentication callbacks and user-triggered popups outside background retries.

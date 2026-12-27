@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { wishlist, type Item } from "../data";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRef, useState } from 'react'
+import { wishlist, type Item, type WishInput } from "../data";
 import { OwnerOnly } from '../components/Account'
 import './wishlist.css'
 
@@ -73,25 +74,22 @@ function Items() {
   function openEditor(item: Item | null) {
     setEdit(item)
     setFormError('')
-    setError('')
     dialog.current?.showModal()
   }
 
-  const [items, setItems] = useState<Item[] | null>(null)
-  const [edit, setEdit] = useState<Item | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  useEffect(() => {
-    let active = true
-    wishlist.list().then(result => {
-      if (!active) return
-      if (result.error || !result.data) setError('Could not load items. Refresh to try again.')
-      else setItems(result.data)
-    })
-    return () => { active = false }
-  }, [])
+  const [edit, setEdit] = useState<Item | null>(null);
+  const client = useQueryClient();
+  const { data: items, isError } = useQuery({
+    queryKey: ["wishlist"], queryFn: wishlist.list, gcTime: 0,
+  });
+  const error = isError ? "Could not load items. Refresh to try again." : "";
+  const write = useMutation({
+    mutationFn: (values: WishInput) => edit ? wishlist.update(edit.id, values) : wishlist.create(values),
+  });
+  const deletion = useMutation({ mutationFn: wishlist.remove });
+  const busy = write.isPending || deletion.isPending;
 
-  async function save(form: HTMLFormElement) {
+  function save(form: HTMLFormElement) {
     const fields = new FormData(form)
     const name = String(fields.get('name')).trim()
     const raw = String(fields.get('url')).trim()
@@ -103,27 +101,27 @@ function Items() {
       return setFormError('Enter a price from 0 to 21,474,836.47 with up to two decimal places.')
     const cents = price ? Math.round(Number(price) * 100) : null
     const values = { name, price_cents: cents, shopping_url: url?.href ?? null, notes: String(fields.get('notes')).trim() }
-    setBusy(true)
-    const result = edit ? await wishlist.update(edit.id, values)
-      : await wishlist.create(values)
-    setBusy(false)
-    if (result.error || !result.data) return setFormError('Could not save the item. Please try again.')
-    const saved = result.data
-    setItems(list => edit ? list!.map(i => i.id === edit.id ? saved : i) : [saved, ...list!])
-    dialog.current?.close()
-    setEdit(null)
-    setError('')
+    write.mutate(values, {
+      onSuccess(saved) {
+        client.setQueryData<Item[]>(["wishlist"], list => list && (edit
+          ? list.map(item => item.id === saved.id ? saved : item)
+          : [saved, ...list]));
+        dialog.current?.close();
+        setEdit(null);
+      },
+      onError: () => setFormError("Could not save the item. Please try again."),
+    });
   }
 
-  async function remove(item: Item) {
-    setDeleteError('')
-    setBusy(true)
-    const result = await wishlist.remove(item.id)
-    setBusy(false)
-    if (result.error || !result.data) return setDeleteError('Could not delete the item. Please try again.')
-    setItems(list => list!.filter(i => i.id !== item.id))
-    confirmation.current?.close()
-    setError('')
+  function remove(item: Item) {
+    setDeleteError("");
+    deletion.mutate(item.id, {
+      onSuccess() {
+        client.setQueryData<Item[]>(["wishlist"], list => list?.filter(i => i.id !== item.id));
+        confirmation.current?.close();
+      },
+      onError: () => setDeleteError("Could not delete the item. Please try again."),
+    });
   }
 
   if (!items) return error

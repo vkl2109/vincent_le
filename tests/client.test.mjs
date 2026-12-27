@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeAll, afterAll, afterEach, expect, test } from "vitest";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
@@ -57,6 +58,7 @@ test("access failure keeps private content hidden", async () => {
   try {
     await act(async () =>
       root.render(
+        h(QueryClientProvider, { client: new QueryClient() },
         h(
           MemoryRouter,
           { initialEntries: ["/wishlist"] },
@@ -65,6 +67,7 @@ test("access failure keeps private content hidden", async () => {
             null,
             h(OwnerOnly, { loading: "Loading" }, "Secret"),
           ),
+        ),
         ),
       ),
     );
