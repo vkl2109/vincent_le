@@ -5,7 +5,7 @@ export default {
       enforce: "pre",
       transform(code, id) {
         if (/\.tsx?$/.test(id) && !id.includes("node_modules"))
-          return code.replaceAll(
+          return code.replaceAll("https://api.vincentkle.com", "http://127.0.0.1:59998").replaceAll(
             "https://qpygzecioddopfvegved.supabase.co",
             "http://127.0.0.1:59999",
           );

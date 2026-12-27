@@ -3,7 +3,9 @@ import { beforeAll, afterAll, afterEach, expect, test } from "vitest";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { screen } from "@testing-library/dom";
-const server = setupServer();
+const server = setupServer(
+  http.get("http://127.0.0.1:59998/ready.txt", () => HttpResponse.text("vincentkle-api-v1")),
+);
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
@@ -20,7 +22,7 @@ HTMLDialogElement.prototype.close = function () {
 import { createElement as h, act } from "react";
 import { createRoot } from "react-dom/client";
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-const endpoint = "http://127.0.0.1:59999/functions/v1/api/";
+const endpoint = "http://127.0.0.1:59998/";
 test.each([
   "GET vincent/owner",
   "GET vincent/wishlist",

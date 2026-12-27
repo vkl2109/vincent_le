@@ -59,7 +59,9 @@ try {
       return route.abort();
     }
     if (url.origin === origin) return route.continue();
-    if (url.hostname !== "qpygzecioddopfvegved.supabase.co")
+    if (url.href === "https://api.vincentkle.com/ready.txt")
+      return route.fulfill({ body: "vincentkle-api-v1", headers: { "access-control-allow-origin": "*" } });
+    if (url.hostname !== (url.pathname.startsWith("/auth/") ? "qpygzecioddopfvegved.supabase.co" : "api.vincentkle.com"))
       return route.abort();
     const headers = {
       "access-control-allow-origin": "*",
@@ -70,7 +72,7 @@ try {
     if (method === "OPTIONS") return route.fulfill({ status: 204, headers });
     if (url.pathname === "/auth/v1/user")
       return route.fulfill({ json: session.user, headers });
-    const path = url.pathname.replace(/^\/functions\/v1\/api\//, "");
+    const path = url.pathname.slice(1);
     const key = method + " " + path.replace("/" + id, "/:id");
     try {
       assert.ok(endpoints.has(key), key);
