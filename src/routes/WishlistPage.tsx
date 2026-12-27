@@ -1,3 +1,4 @@
+import { ProductImage } from "../components/ProductImage";
 import { useWishlist } from "../hooks/useWishlist";
 import { useRef, useState } from 'react'
 import type { Item } from "../data";
@@ -164,6 +165,7 @@ function Items() {
     {items.map(item => {
       const link = shoppingLink(item.shopping_url ?? '')
       return <article className="wish-card" key={item.id}>
+        {link && <ProductImage key={link.href} link={link} />}
         <div>
           <h2>{item.name}</h2>
           {link && <a href={link.href} target="_blank" rel="noopener noreferrer">{link.hostname} ↗</a>}

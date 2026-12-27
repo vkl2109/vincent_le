@@ -71,3 +71,24 @@
   .wish-skeletons span { animation: wish-pulse 1.4s ease-in-out infinite alternate; }
 }
 @keyframes wish-pulse { from { opacity: .45; } to { opacity: .95; } }
+
+article.wish-card:has(.wish-image) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 1rem;
+  overflow-wrap: anywhere;
+}
+.wish-image {
+  grid-row: 1 / span 2;
+  align-self: center;
+  width: clamp(5rem, 17vw, 8rem);
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: .8rem;
+}
+@media (max-width: 32rem) {
+  .wish-image { grid-row: 1; width: 4.5rem; }
+  .wish-image ~ .wish-row { grid-column: 1 / -1; margin-top: .5rem; }
+}

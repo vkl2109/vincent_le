@@ -51,6 +51,14 @@ try {
     const req = route.request(),
       url = new URL(req.url()),
       method = req.method();
+    if (url.hostname === "api.microlink.io") {
+      const product = url.searchParams.get("url");
+      if (product === "https://shop.example.com/missing")
+        return route.fulfill({ status: 404 });
+      if (product === "https://shop.example.com/book" && url.searchParams.get("embed") === "image.url" && !req.headers().referer)
+        return route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"/>' });
+      return route.abort();
+    }
     if (url.origin === origin) return route.continue();
     if (url.hostname !== "qpygzecioddopfvegved.supabase.co")
       return route.abort();
@@ -103,7 +111,7 @@ try {
         name: key.startsWith("POST") ? "Book" : "Edited",
         price_cents: 1250,
         notes: "",
-        shopping_url: null,
+        shopping_url: key.startsWith("POST") ? "https://shop.example.com/book?tracking=1#details" : "https://shop.example.com/missing",
       });
       return (rows[0] = { ...data, id });
     }
@@ -124,14 +132,26 @@ try {
   await click("Add item");
   await find("[name=name]").fill("Book");
   await find("[name=price]").fill("12.50");
+  await find("[name=url]").fill("https://shop.example.com/book?tracking=1#details");
   fail = "POST " + list;
   await find("dialog[open] button.primary").click();
   await page.getByText(/Could not save/).waitFor();
   fail = false;
   await find("dialog[open] button.primary").click();
+  const thumbnail = find(".wish-image");
+  await page.waitForFunction(() => document.querySelector(".wish-image")?.naturalWidth > 0);
+  for (const width of [375, 1024]) {
+    await page.setViewportSize({ width, height: 800 });
+    const image = await thumbnail.boundingBox();
+    const title = await find(".wish-card h2").boundingBox();
+    assert.ok(image.x + image.width <= title.x && title.x + title.width <= width);
+  }
   await click("Edit Book");
+  await find("[name=url]").fill("https://shop.example.com/missing");
   await find("[name=name]").fill("Edited");
   await click("Save changes");
+  await find(".wish-card a[href$='/missing']").waitFor();
+  await thumbnail.waitFor({ state: "detached" });
   fail = "revoked";
   await click("Delete Edited");
   await click("Delete");
