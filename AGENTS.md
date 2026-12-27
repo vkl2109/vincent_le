@@ -21,3 +21,7 @@ Keep database migrations, SQL functions, RLS policies, grants, triggers, schedul
 - Add browser assertions for every new API method, path or action, including the outbound payload and user-visible result. Exercise loading, empty, denied, failure and retry states where applicable. Keep test credentials synthetic and intercept external network calls. Never run test writes against production.
 - `npm run test:coverage` compares Playwright traffic with the source inventory. Update tests/inventory.mjs for new transport or dispatch patterns. `npm run test:client` runs Vitest, Testing Library and MSW checks.
 - For API changes, add matching tests in vkl2109/vincentle_backend and run `node tests/api/check-all.mjs` there with all five checkouts.
+
+## Generated API contracts
+
+Use the scoped api.generated.d.ts produced by vincentle_backend/scripts/sync-clients.mjs; never hand-edit or duplicate API response types. Call the generated operations through the existing typed transport. Preserve all auth/session boundaries; wedding browser operations continue through the signed-cookie Vercel gateway. On a contract change, regenerate all affected clients, typecheck and run the complete five-repository backend test:all gate. Push coordinated changes only after successful checks and verify the backend release through Supabase MCP per backend AGENTS.md. Do not modify the Swift compatibility API to satisfy web client typing.

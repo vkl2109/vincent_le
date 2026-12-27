@@ -6,7 +6,7 @@ const server = setupServer();
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
-import { db } from "../src/auth.ts";
+import { api, db } from "../src/auth.ts";
 import { AccountProvider, OwnerOnly } from "../src/components/Account.tsx";
 import { MemoryRouter } from "react-router";
 HTMLDialogElement.prototype.showModal = function () {
@@ -34,10 +34,10 @@ test.each([
       return HttpResponse.json({ error: "Forbidden" }, { status: 403 });
     }),
   );
-  const result = await db.functions.invoke("api/" + path, { method });
+  const result = await api[method]("/" + path.replace("/fixture", "/{id}"), { params: { path: { id: "fixture" } } });
   expect(received).toBe(true);
   expect(result.response.status).toBe(403);
-  expect(result.data).toBeNull();
+  expect(result.data).toBeUndefined();
 });
 test("access failure keeps private content hidden", async () => {
   const root = createRoot(

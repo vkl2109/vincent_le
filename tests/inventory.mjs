@@ -2,36 +2,18 @@ import ts from "typescript";
 import { readFileSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
 export const endpoints = new Set();
-function values(expr) {
-  if (ts.isConditionalExpression(expr))
-    return [...values(expr.whenTrue), ...values(expr.whenFalse)];
-  if (ts.isStringLiteralLike(expr)) return [expr.text];
-  if (
-    ts.isTemplateExpression(expr) &&
-    expr.templateSpans.length === 1 &&
-    !expr.templateSpans[0].literal.text
-  )
-    return [expr.head.text + ":id"];
-  throw Error("Unknown route expression " + expr.getText());
-}
 function inspect(node) {
   if (ts.isCallExpression(node)) {
     const name = node.expression.getText();
-    if (name.endsWith(".functions.invoke")) {
-      const [path, opts] = node.arguments;
-      const paths = values(path);
-      const method = opts?.properties.find(
-        (p) => p.name?.getText() === "method",
-      );
-      const methods = method ? values(method.initializer) : ["POST"];
-      assert.equal(paths.length, methods.length);
-      paths.forEach((p, i) => {
-        assert.ok(p.startsWith("api/"));
-        endpoints.add(methods[i] + " " + p.slice(4));
-      });
+    if (/^api\.(GET|POST|PATCH|DELETE)$/.test(name)) {
+      const path = node.arguments[0];
+      assert.ok(ts.isStringLiteralLike(path), "API paths must be static");
+      endpoints.add(name.slice(4) + " " + path.text.slice(1).replace("{id}", ":id"));
     }
-    if (name === "fetch")
-      throw Error("Register new fetch in coverage: " + node.getText());
+    if (name.endsWith(".functions.invoke") || name === "fetch")
+      throw Error("Use typed API transport: " + node.getText());
+    if (name === "globalThis.fetch")
+      assert.match(node.getSourceFile().fileName, /(?:auth\.tsx?|data\.ts)$/);
   }
   ts.forEachChild(node, inspect);
 }

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { db, signInWithGoogle } from '../auth'
+import { api, db, signInWithGoogle } from '../auth'
 import './account.css'
 
 type Access = 'loading' | 'guest' | 'owner' | 'denied' | 'error'
@@ -34,7 +34,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       // Run outside the auth callback so the session lock is released first.
       setTimeout(async () => {
         if (!active || version !== check) return
-        const result = await db.functions.invoke<boolean>('api/vincent/owner', { method: 'GET' })
+        const result = await api.GET("/vincent/owner")
         if (active && version === check)
           setState(result.error ? 'error' : result.data === true ? 'owner' : 'denied')
       }, 0)
