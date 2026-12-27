@@ -117,6 +117,8 @@ try {
       localStorage.setItem("vincent-wishlist", JSON.stringify(session)),
     { session },
   );
+  await page.goto(origin + "/portfolio");
+  await find('[aria-label="SandyScan links"] a[href="https://sandyscan.vercel.app/"]').waitFor();
   await page.goto(origin + "/wishlist");
   await find('[aria-label="Loading wishlist"]').waitFor();
   await click("Add item");

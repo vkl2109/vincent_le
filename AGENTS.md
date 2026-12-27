@@ -39,3 +39,5 @@ Use one QueryClientProvider per app, useQuery for server reads and useMutation f
 Keep wishlist code lazy and mount useWishlist only inside the authorized view. Clear permission and wishlist queries when accounts change. Test account switches, denied access and retry after a failed read. Reserve the wildcard route for missing URLs and give route failures a recovery action.
 
 Treat a wishlist 401 or 403 on any read or write as access loss. Hide cached rows and open editors immediately and recheck access before displaying them again. Keep ordinary network errors retryable.
+
+Keep the SandyScan portfolio link on its verified production domain. The temporary Google callback bridge accepts only the fixed SandyScan origin and public PKCE challenge. Remove it in coordination with SandyScan once Supabase allows its direct callback. Never pass tokens or user-selected destinations through the portfolio.

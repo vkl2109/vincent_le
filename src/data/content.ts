@@ -68,8 +68,8 @@ export const projects: readonly Project[] = [
     image: sandyScan,
     description:
       'Scan QR codes, save them to your profile, and organize them with color tags and notes. Share saved codes with friends or download them to your device.',
-    stack: ['React', 'TypeScript', 'Firebase'],
-    links: [{ label: 'Live site', href: 'https://sandy-scan.web.app/' }],
+    stack: ['React', 'TypeScript', 'Supabase', 'TanStack Query', 'Vercel'],
+    links: [{ label: 'Live site', href: 'https://sandyscan.vercel.app/' }],
     featured: true,
   },
   {
