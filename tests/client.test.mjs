@@ -3,9 +3,7 @@ import { beforeAll, afterAll, afterEach, expect, test } from "vitest";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { screen } from "@testing-library/dom";
-const server = setupServer(
-  http.get("http://127.0.0.1:59998/ready.txt", () => HttpResponse.text("vincentkle-api-v1")),
-);
+const server = setupServer();
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());

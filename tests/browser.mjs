@@ -59,8 +59,6 @@ try {
       return route.abort();
     }
     if (url.origin === origin) return route.continue();
-    if (url.href === "https://api.vincentkle.com/ready.txt")
-      return route.fulfill({ body: "vincentkle-api-v1", headers: { "access-control-allow-origin": "*" } });
     if (url.hostname !== (url.pathname.startsWith("/auth/") ? "qpygzecioddopfvegved.supabase.co" : "api.vincentkle.com"))
       return route.abort();
     const headers = {
