@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 
 export const db = createClient(
-  'https://qpygzecioddopfvegved.supabase.co',
+  'https://api.vincentkle.com',
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
   { auth: { flowType: 'pkce', storageKey: 'vincent-wishlist' } },
 )

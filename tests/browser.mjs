@@ -59,7 +59,7 @@ try {
       return route.abort();
     }
     if (url.origin === origin) return route.continue();
-    if (url.hostname !== (url.pathname.startsWith("/auth/") ? "qpygzecioddopfvegved.supabase.co" : "api.vincentkle.com"))
+    if (url.origin !== "https://api.vincentkle.com")
       return route.abort();
     const headers = {
       "access-control-allow-origin": "*",
@@ -191,6 +191,17 @@ try {
   await page.reload();
   await page.getByText("This account does not have access.").waitFor();
   assert.equal(await find(".wish-card").count(), 0);
+  const signIn = await page.evaluate(async () => {
+    const mod = await import("/src/auth.ts");
+    const auth = mod.auth ?? mod.db.auth;
+    const { data, error } = await auth.signInWithOAuth({
+      provider: "google", options: { skipBrowserRedirect: true, redirectTo: location.origin + "/" },
+    });
+    if (error) throw error;
+    const url = new URL(data.url);
+    return [url.origin, url.pathname, url.searchParams.get("code_challenge_method")];
+  });
+  assert.deepEqual(signIn, ["https://api.vincentkle.com", "/auth/v1/authorize", "s256"]);
   assert.deepEqual(seen, endpoints);
   assert.deepEqual(errors, []);
   console.log("Browser coverage", JSON.stringify([...seen].sort()));

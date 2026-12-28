@@ -8,7 +8,7 @@ export function routeScanLogin() {
     const challenge = location.hash.slice(1)
     if (!/^[\w-]{43}$/.test(challenge) || document.referrer !== 'https://sandyscan.vercel.app/') return
     sessionStorage.setItem(key, String(Date.now() + 600000))
-    const url = new URL('https://qpygzecioddopfvegved.supabase.co/auth/v1/authorize')
+    const url = new URL('https://api.vincentkle.com/auth/v1/authorize')
     url.search = new URLSearchParams({
       provider: 'google', redirect_to: location.origin + '/', prompt: 'select_account',
       code_challenge: challenge, code_challenge_method: 's256',
