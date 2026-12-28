@@ -40,6 +40,6 @@ Keep wishlist code lazy and mount useWishlist only inside the authorized view. C
 
 Treat a wishlist 401 or 403 on any read or write as access loss. Hide cached rows and open editors immediately and recheck access before displaying them again. Keep ordinary network errors retryable.
 
-Keep the SandyScan portfolio link on its verified production domain. The temporary Google callback bridge accepts only the fixed SandyScan origin and public PKCE challenge. Remove it in coordination with SandyScan once Supabase allows its direct callback. Never pass tokens or user-selected destinations through the portfolio.
+Keep the SandyScan portfolio link on its verified production domain. SandyScan handles its own Google sign-in. Never forward OAuth codes or tokens between sites.
 
 Treat only literal true from GET /vincent/owner as write access. The "viewer" response permits wishlist reading only. Keep all editor controls and dialogs inside OwnerOnly and retain backend row-level enforcement.
