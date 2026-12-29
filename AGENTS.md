@@ -43,3 +43,7 @@ Treat a wishlist 401 or 403 on any read or write as access loss. Hide cached row
 Keep the SandyScan portfolio link on its verified production domain. SandyScan handles its own Google sign-in. Never forward OAuth codes or tokens between sites.
 
 Treat only literal true from GET /vincent/owner as write access. The "viewer" response permits wishlist reading only. Keep all editor controls and dialogs inside OwnerOnly and retain backend row-level enforcement.
+
+## Security maintenance
+
+Keep weekly Dependabot updates grouped. Review lockfile changes and run the full tests before merging. Keep framing, base URI and object restrictions enforced. Check report-only CSP in browser devtools for Google login and external wishlist images before enforcing additional directives. Keep server credentials out of the browser.
