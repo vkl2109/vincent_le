@@ -46,4 +46,4 @@ Treat only literal true from GET /vincent/owner as write access. The "viewer" re
 
 ## Security maintenance
 
-Keep weekly Dependabot updates grouped. Review lockfile changes and run the full tests before merging. Keep framing, base URI and object restrictions enforced. Check report-only CSP in browser devtools for Google login and external wishlist images before enforcing additional directives. Keep server credentials out of the browser.
+Group routine Dependabot minor and patch updates monthly. Review major upgrades separately. Keep security updates enabled independently of the monthly schedule. Review lockfile changes and run the full tests before merging. Keep framing, base URI and object restrictions enforced. Check report-only CSP in browser devtools for Google login and external wishlist images before enforcing additional directives. Keep server credentials out of the browser.
