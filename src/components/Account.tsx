@@ -108,7 +108,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         if (wishlist && !canView) void navigate('/', { replace: true })
       }}>
         <button className="account-close" aria-label="Close" onClick={() => dialog.current?.close()}>×</button>
-        {state === 'denied' && <p>This account does not have access.</p>}
+        {state === 'denied' && <>
+          <p>This account does not have access.</p>
+          <p>To switch accounts, sign out at <a href="https://auth.vincentkle.com/" target="_blank" rel="noopener noreferrer">Vincent Auth</a> first.</p>
+        </>}
         {state === 'error' && <p>Could not verify your account. <button onClick={() => permission.refetch()}>Retry</button></p>}
         {message && <p role="alert">{message}</p>}
         {!canView && <button className="google-login" disabled={busy} onClick={login}>

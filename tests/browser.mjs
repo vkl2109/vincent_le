@@ -139,6 +139,7 @@ try {
     const params = new URL(request.url()).searchParams;
     assert.equal(params.get("redirect_uri"), origin + "/wishlist");
     assert.equal(params.get("client_id"), client);
+    assert.equal(params.get("scope"), "openid email offline_access");
     assert.equal(params.get("code_challenge_method"), "S256");
     assert.ok(params.get("state") && params.get("nonce"));
     return params;

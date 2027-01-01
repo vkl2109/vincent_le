@@ -30,7 +30,8 @@ export async function signIn() {
     client_id: client.client_id,
     redirect_uri: redirect,
     response_type: "code",
-    scope: "openid offline_access",
+    // The server verifies both the authenticated ID and email for owner access.
+    scope: "openid email offline_access",
     code_challenge_method: "S256",
     code_challenge: await oauth.calculatePKCECodeChallenge(verifier),
     state,
