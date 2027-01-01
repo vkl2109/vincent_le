@@ -6,8 +6,7 @@ export const api = createApiClient<paths>({
   baseUrl: "https://api.vincentkle.com",
   fetch: async (request) => {
     try {
-      const { data: { session }, error } = await db.auth.getSession();
-      if (error) throw error;
+      const { data: { session } } = await db.auth.getSession();
       const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
       const headers = new Headers(request.headers);
       headers.set("apikey", key);

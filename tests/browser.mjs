@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { createServer } from "vite";
@@ -68,8 +69,6 @@ try {
       "access-control-allow-methods": "POST, GET, PATCH, DELETE, OPTIONS",
     };
     if (method === "OPTIONS") return route.fulfill({ status: 204, headers });
-    if (url.pathname === "/auth/v1/user")
-      return route.fulfill({ json: session.user, headers });
     const path = url.pathname.slice(1);
     const key = method + " " + path.replace("/" + id, "/:id");
     try {
@@ -120,17 +119,73 @@ try {
     // VIDEO_API
     throw Error(key);
   }
-  await page.addInitScript(
-    ({ session }) =>
-      window === window.top &&
-      localStorage.setItem("vincent-wishlist", JSON.stringify(session)),
-    { session },
-  );
   await page.goto(origin + "/portfolio");
   await find('[aria-label="SandyScan links"] a[href="https://sandyscan.vercel.app/"]').waitFor();
   await page.goto(origin + "/wishlist");
+  const client = "2ffef569-0972-4c39-bf14-217b9c403a9d";
+  const authorize = "https://auth.vincentkle.com/authorize";
+  await page.route(authorize + "**", (route) =>
+    route.fulfill({ body: "Consent" }),
+  );
+  async function begin() {
+    const [request] = await Promise.all([
+      page.waitForRequest(authorize + "**"),
+      page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Continue with Vincent Auth", exact: true })
+        .click(),
+    ]);
+    await page.waitForURL(authorize + "**");
+    const params = new URL(request.url()).searchParams;
+    assert.equal(params.get("redirect_uri"), origin + "/wishlist");
+    assert.equal(params.get("client_id"), client);
+    assert.equal(params.get("code_challenge_method"), "S256");
+    assert.ok(params.get("state") && params.get("nonce"));
+    return params;
+  }
+  let grants = 0;
+  const params = await begin();
+  await page.route("https://auth.vincentkle.com/token", async (route) => {
+    const body = new URLSearchParams(route.request().postData());
+    assert.equal(body.get("client_id"), client);
+    assert.equal(body.has("client_secret"), false);
+    const headers = { "access-control-allow-origin": origin };
+    grants++;
+    if (body.get("grant_type") === "refresh_token") {
+      assert.equal(body.get("refresh_token"), "fixture");
+      return route.fulfill({
+        headers,
+        json: { ...session, expires_in: 3600, refresh_token: "rotated" },
+      });
+    }
+    assert.equal(body.get("code"), "fixture");
+    assert.equal(
+      createHash("sha256")
+        .update(body.get("code_verifier"))
+        .digest("base64url"),
+      params.get("code_challenge"),
+    );
+    const part = (obj) =>
+      Buffer.from(JSON.stringify(obj)).toString("base64url");
+    const claims = {
+      sub: id,
+      aud: client,
+      nonce: params.get("nonce"),
+      exp,
+      iat: exp - 3600,
+      iss: "https://qpygzecioddopfvegved.supabase.co/auth/v1",
+    };
+    const id_token = part({ alg: "ES256" }) + "." + part(claims) + ".YWJj";
+    return route.fulfill({
+      headers,
+      json: { ...session, id_token, expires_in: 30 },
+    });
+  });
+  await page.goto(origin + "/wishlist?code=fixture&state=" + params.get("state"));
   await find('[aria-label="Loading wishlist"]').waitFor();
+  assert.equal(page.url(), origin + "/wishlist");
   await click("Add item");
+  assert.equal(grants, 2);
   await find("[name=name]").fill("Book");
   await find("[name=price]").fill("12.50");
   await find("[name=url]").fill("https://shop.example.com/book?tracking=1#details");
@@ -191,17 +246,11 @@ try {
   await page.reload();
   await page.getByText("This account does not have access.").waitFor();
   assert.equal(await find(".wish-card").count(), 0);
-  const signIn = await page.evaluate(async () => {
-    const mod = await import("/src/auth.ts");
-    const auth = mod.auth ?? mod.db.auth;
-    const { data, error } = await auth.signInWithOAuth({
-      provider: "google", options: { skipBrowserRedirect: true, redirectTo: location.origin + "/" },
-    });
-    if (error) throw error;
-    const url = new URL(data.url);
-    return [url.origin, url.pathname, url.searchParams.get("code_challenge_method")];
-  });
-  assert.deepEqual(signIn, ["https://api.vincentkle.com", "/auth/v1/authorize", "s256"]);
+  await begin();
+  await page.goto(origin + "/wishlist?code=fixture&state=unrelated");
+  await page.getByRole("dialog", { name: "Sign in" }).getByText(/Sign-in was cancelled/).waitFor();
+  assert.equal(grants, 2);
+  assert.equal(await find(".wish-card").count(),0);
   assert.deepEqual(seen, endpoints);
   assert.deepEqual(errors, []);
   console.log("Browser coverage", JSON.stringify([...seen].sort()));

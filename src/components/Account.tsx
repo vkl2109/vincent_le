@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { ownerAccess } from "../data";
-import { db, signInWithGoogle } from '../auth'
+import { db, signIn, ready } from '../auth'
 import './account.css'
 
 type Access = 'loading' | 'guest' | 'owner' | 'viewer' | 'denied' | 'error'
@@ -22,6 +22,9 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const client = useQueryClient();
   const [uid, setUid] = useState<string | null>();
   useEffect(() => {
+    void ready.then(ok => {
+      if (!ok) setMessage('Sign-in was cancelled or expired. Please try again.')
+    })
     let previous: string | null = null;
     const { data } = db.auth.onAuthStateChange((event, session) => {
       const id = session?.user.id ?? null;
@@ -50,7 +53,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const canView = state === "owner" || state === "viewer";
 
   useEffect(() => {
-    // Supabase can emit SIGNED_OUT before the router finishes leaving /wishlist.
+    // The session can emit SIGNED_OUT before the router finishes leaving /wishlist.
     if (!wishlist) leavingWishlist.current = false
     if (wishlist && !leavingWishlist.current && state !== 'loading' && !canView) dialog.current?.showModal()
     else dialog.current?.close()
@@ -67,8 +70,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     setBusy(true)
     setMessage('')
     try {
-      const { error } = await db.auth.signOut({ scope: 'local' })
-      if (error) throw error
+      await db.auth.signOut()
       confirmation.current?.close()
       if (wishlist) void navigate('/', { replace: true })
     } catch {
@@ -81,10 +83,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
   async function login() {
     setBusy(true)
-    const { error } = await signInWithGoogle()
-    if (error) {
+    try {
+      await signIn()
+    } catch {
       setBusy(false)
-      setMessage('Could not start Google sign-in. Please try again.')
+      setMessage('Could not start sign-in. Please try again.')
     }
   }
 
@@ -110,7 +113,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         {message && <p role="alert">{message}</p>}
         {!canView && <button className="google-login" disabled={busy} onClick={login}>
           <GoogleLogo />
-          Sign in with Google
+          Continue with Vincent Auth
         </button>}
       </dialog>
     </Account.Provider>

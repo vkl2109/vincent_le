@@ -3,7 +3,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/hanken-grotesk'
 import './styles/global.css'
-import './authReturn'
+import { ready } from './auth'
 import { App } from './App'
 
 const root = document.getElementById('root')
@@ -16,10 +16,10 @@ const client = new QueryClient({
   },
 });
 
-createRoot(root).render(
+void ready.then(() => createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={client}>
       <App />
     </QueryClientProvider>
   </StrictMode>,
-)
+))
