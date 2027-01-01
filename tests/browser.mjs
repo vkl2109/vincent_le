@@ -132,7 +132,7 @@ try {
       page.waitForRequest(authorize + "**"),
       page
         .getByRole("dialog")
-        .getByRole("button", { name: "Continue with Vincent Auth", exact: true })
+        .getByRole("button", { name: "Sign in", exact: true })
         .click(),
     ]);
     await page.waitForURL(authorize + "**");
