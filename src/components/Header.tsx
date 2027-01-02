@@ -1,42 +1,54 @@
-import { AccountButton } from './Account'
-import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation } from '@tanstack/react-router'
-import logo from '../assets/logo.webp'
-import styles from './Header.module.css'
+import { AccountButton } from './Account';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from '@tanstack/react-router';
+import logo from '../assets/logo.webp';
+import styles from './Header.module.css';
 
 function Navigation({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <nav className={styles.nav} aria-label="Main">
       <ul>
-        <li><Link to="/" hash="resume" onClick={onNavigate}>Résumé</Link></li>
-        <li><Link to="/portfolio" className={styles.navLink} onClick={onNavigate}>Projects</Link></li>
-        <li><Link to="/about" className={styles.navLink} onClick={onNavigate}>About</Link></li>
+        <li>
+          <Link to="/" hash="resume" onClick={onNavigate}>
+            Résumé
+          </Link>
+        </li>
+        <li>
+          <Link to="/portfolio" className={styles.navLink} onClick={onNavigate}>
+            Projects
+          </Link>
+        </li>
+        <li>
+          <Link to="/about" className={styles.navLink} onClick={onNavigate}>
+            About
+          </Link>
+        </li>
       </ul>
     </nav>
-  )
+  );
 }
 
 export function Header() {
-  const drawer = useRef<HTMLDialogElement>(null)
-  const [open, setOpen] = useState(false)
-  const location = useLocation()
+  const drawer = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  const location = useLocation();
 
   function closeMenu() {
-    drawer.current?.close()
+    drawer.current?.close();
   }
 
   useEffect(() => {
-    drawer.current?.close()
-  }, [location])
+    drawer.current?.close();
+  }, [location]);
 
   useEffect(() => {
-    const mobile = window.matchMedia('(max-width: 40em)')
+    const mobile = window.matchMedia('(max-width: 40em)');
     function handleResize() {
-      if (!mobile.matches) drawer.current?.close()
+      if (!mobile.matches) drawer.current?.close();
     }
-    mobile.addEventListener('change', handleResize)
-    return () => mobile.removeEventListener('change', handleResize)
-  }, [])
+    mobile.addEventListener('change', handleResize);
+    return () => mobile.removeEventListener('change', handleResize);
+  }, []);
 
   return (
     <header className={styles.header}>
@@ -45,7 +57,9 @@ export function Header() {
         <span className={styles.wordmark}>Vincent Le</span>
       </Link>
 
-      <div className={styles.desktopNav}><Navigation /></div>
+      <div className={styles.desktopNav}>
+        <Navigation />
+      </div>
 
       <button
         type="button"
@@ -55,8 +69,8 @@ export function Header() {
         aria-expanded={open}
         aria-controls="site-menu"
         onClick={() => {
-          drawer.current?.showModal()
-          setOpen(true)
+          drawer.current?.showModal();
+          setOpen(true);
         }}
       >
         <span className={styles.hamburger} aria-hidden="true" />
@@ -71,7 +85,12 @@ export function Header() {
       >
         <div className={styles.drawerHeader}>
           <span className={styles.wordmark}>Menu</span>
-          <button type="button" className={styles.closeButton} aria-label="Close menu" onClick={closeMenu}>
+          <button
+            type="button"
+            className={styles.closeButton}
+            aria-label="Close menu"
+            onClick={closeMenu}
+          >
             <span className={styles.closeIcon} aria-hidden="true" />
           </button>
         </div>
@@ -79,5 +98,5 @@ export function Header() {
         <AccountButton beforeAction={closeMenu} />
       </dialog>
     </header>
-  )
+  );
 }

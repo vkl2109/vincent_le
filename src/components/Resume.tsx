@@ -1,6 +1,6 @@
-import { contact, education, experience, skills } from '../data/content'
-import { Section } from './Section'
-import styles from './Resume.module.css'
+import { contact, education, experience, skills } from '../data/content';
+import { Section } from './Section';
+import styles from './Resume.module.css';
 
 export function Resume() {
   return (
@@ -62,5 +62,5 @@ export function Resume() {
         </div>
       </div>
     </Section>
-  )
+  );
 }

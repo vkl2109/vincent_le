@@ -1,49 +1,49 @@
-import sandyScan from '../assets/sandyscan-favicon.svg'
-import alienSmashBros from '../assets/alien-smashbros-favicon.svg'
-import pollIo from '../assets/poll-io-favicon.png'
-import rudeEmailGenerator from '../assets/rudemailgenerator-favicon.svg'
-import bulletin from '../assets/bulletin.webp'
-import dept from '../assets/dept.webp'
+import sandyScan from '../assets/sandyscan-favicon.svg';
+import alienSmashBros from '../assets/alien-smashbros-favicon.svg';
+import pollIo from '../assets/poll-io-favicon.png';
+import rudeEmailGenerator from '../assets/rudemailgenerator-favicon.svg';
+import bulletin from '../assets/bulletin.webp';
+import dept from '../assets/dept.webp';
 
 export interface ProjectLink {
-  label: string
-  href: string
+  label: string;
+  href: string;
 }
 
 export interface Project {
-  slug: string
-  name: string
-  slogan: string
-  image: string
-  description: string
-  stack: readonly string[]
-  links: readonly ProjectLink[]
-  featured: boolean
+  slug: string;
+  name: string;
+  slogan: string;
+  image: string;
+  description: string;
+  stack: readonly string[];
+  links: readonly ProjectLink[];
+  featured: boolean;
 }
 
 export interface Role {
-  position: string
-  company: string
-  dates: string
-  location: string
-  stack: readonly string[]
-  highlights: readonly string[]
+  position: string;
+  company: string;
+  dates: string;
+  location: string;
+  stack: readonly string[];
+  highlights: readonly string[];
 }
 
 export interface Degree {
-  name: string
-  date: string
+  name: string;
+  date: string;
 }
 
 export interface SkillGroup {
-  category: string
-  items: readonly string[]
+  category: string;
+  items: readonly string[];
 }
 
 export interface SocialLink {
-  label: string
-  href: string
-  icon: 'github' | 'youtube' | 'instagram' | 'linkedin'
+  label: string;
+  href: string;
+  icon: 'github' | 'youtube' | 'instagram' | 'linkedin';
 }
 
 export const contact = {
@@ -51,14 +51,14 @@ export const contact = {
   phoneDisplay: '+1 (818) 207-7859',
   phoneHref: 'tel:+18182077859',
   resume: '/Vincent_Le_Resume.pdf',
-} as const
+} as const;
 
 export const socials: readonly SocialLink[] = [
   { label: 'GitHub', href: 'https://github.com/vkl2109', icon: 'github' },
   { label: 'LinkedIn', href: 'https://linkedin.com/in/vincentkhacle', icon: 'linkedin' },
   { label: 'YouTube', href: 'https://www.youtube.com/c/vincentlemusic', icon: 'youtube' },
   { label: 'Instagram', href: 'https://www.instagram.com/vincentlemusic', icon: 'instagram' },
-]
+];
 
 export const projects: readonly Project[] = [
   {
@@ -88,7 +88,8 @@ export const projects: readonly Project[] = [
     name: 'poll.io',
     slogan: 'Mobile polls for friends',
     image: pollIo,
-    description: 'Create two-option polls, vote on questions from friends, and see how the votes add up.',
+    description:
+      'Create two-option polls, vote on questions from friends, and see how the votes add up.',
     stack: ['React Native', 'Expo', 'Flask', 'Django'],
     links: [{ label: 'YouTube demo', href: 'https://www.youtube.com/watch?v=O_F-JSW5woQ' }],
     featured: false,
@@ -129,9 +130,9 @@ export const projects: readonly Project[] = [
     links: [{ label: 'chat.nyc.gov', href: 'https://chat.nyc.gov/' }],
     featured: true,
   },
-]
+];
 
-export const featuredProjects = projects.filter((p) => p.featured)
+export const featuredProjects = projects.filter((p) => p.featured);
 
 export const experience: readonly Role[] = [
   {
@@ -179,7 +180,7 @@ export const experience: readonly Role[] = [
       'Built an event-scheduling and payments app for 1,200 users with card authorization holds, real-time chat, push notifications, and SMS and email reminders.',
     ],
   },
-]
+];
 
 export const education: { school: string; degrees: readonly Degree[] } = {
   school: 'Columbia University',
@@ -187,25 +188,50 @@ export const education: { school: string; degrees: readonly Degree[] } = {
     { name: 'MS, Computer Science', date: 'Dec 2024' },
     { name: 'BA, Pre-Medicine and Music', date: 'May 2021' },
   ],
-}
+};
 
 export const skills: readonly SkillGroup[] = [
   {
     category: 'Palantir',
-    items: ['Foundry', 'Ontology', 'Pipeline Builder', 'Code Repositories', 'Workshop', 'Functions', 'OSDK', 'Contour', 'Quiver', 'AIP', 'AIP Logic'],
+    items: [
+      'Foundry',
+      'Ontology',
+      'Pipeline Builder',
+      'Code Repositories',
+      'Workshop',
+      'Functions',
+      'OSDK',
+      'Contour',
+      'Quiver',
+      'AIP',
+      'AIP Logic',
+    ],
   },
   {
     category: 'Languages and data',
-    items: ['Python', 'TypeScript', 'JavaScript', 'Java', 'SQL', 'PySpark', 'PostgreSQL', 'MongoDB', 'GraphQL'],
+    items: [
+      'Python',
+      'TypeScript',
+      'JavaScript',
+      'Java',
+      'SQL',
+      'PySpark',
+      'PostgreSQL',
+      'MongoDB',
+      'GraphQL',
+    ],
   },
   { category: 'Frameworks', items: ['React', 'React Native', 'Next.js', 'FastAPI', 'Flask'] },
-  { category: 'AI and cloud', items: ['LLMs', 'RAG', 'LangChain', 'Whisper', 'AWS', 'Azure', 'GCP', 'CI/CD'] },
-]
+  {
+    category: 'AI and cloud',
+    items: ['LLMs', 'RAG', 'LangChain', 'Whisper', 'AWS', 'Azure', 'GCP', 'CI/CD'],
+  },
+];
 
 export const bio: readonly string[] = [
   "I'm Vincent Le, a software developer in New York. My path here has been a blend of technology, creativity, and medicine.",
   'As an undergraduate at Columbia I double-majored in Pre-Medicine and Music, driven by a love for both healing and harmony. That led me to music therapy, where I researched the therapeutic uses of music.',
-  'After graduating I worked in clinical research at NYU, specializing in pain management. Medical school seemed like the natural next step, but I pivoted to software, teaching myself first and then going back to Columbia for a Master\'s in Computer Science.',
+  "After graduating I worked in clinical research at NYU, specializing in pain management. Medical school seemed like the natural next step, but I pivoted to software, teaching myself first and then going back to Columbia for a Master's in Computer Science.",
   "Since then I've built a RAG chat app for New York City's Department of Investigation, worked on identity APIs at AWS, and spent two years as a forward deployed developer at Palantir. There I built hospital transfer-center and bed-management tools for a 65-hospital health system, and AI document pipelines for automotive factories.",
   "When I'm not coding, I'm making music or exploring where technology meets art. If you have a project that bridges creativity and computation, I'd love to hear about it.",
-]
+];

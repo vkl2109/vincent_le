@@ -1,13 +1,13 @@
-import { useEffect } from 'react'
-import { bio } from '../data/content'
-import { AvatarFlip } from '../components/AvatarFlip'
-import { TypingText } from '../components/TypingText'
-import styles from './AboutPage.module.css'
+import { useEffect } from 'react';
+import { bio } from '../data/content';
+import { AvatarFlip } from '../components/AvatarFlip';
+import { TypingText } from '../components/TypingText';
+import styles from './AboutPage.module.css';
 
 export function AboutPage() {
   useEffect(() => {
-    document.title = 'About, Vincent Le'
-  }, [])
+    document.title = 'About, Vincent Le';
+  }, []);
 
   return (
     <article className={styles.about}>
@@ -19,5 +19,5 @@ export function AboutPage() {
         <TypingText paragraphs={bio} />
       </div>
     </article>
-  )
+  );
 }

@@ -1,5 +1,5 @@
-import { Link } from '@tanstack/react-router'
-import styles from './NotFoundPage.module.css'
+import { Link } from '@tanstack/react-router';
+import styles from './NotFoundPage.module.css';
 
 export function NotFoundPage() {
   return (
@@ -9,5 +9,5 @@ export function NotFoundPage() {
       <p className={styles.body}>The address may be mistyped, or the page may have moved.</p>
       <Link to="/">Go to the home page</Link>
     </div>
-  )
+  );
 }

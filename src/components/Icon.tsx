@@ -1,4 +1,4 @@
-import type { SocialLink } from '../data/content'
+import type { SocialLink } from '../data/content';
 
 // Paths from Tabler Icons (MIT), inlined to avoid shipping an icon library.
 const paths: Record<SocialLink['icon'], string[]> = {
@@ -21,7 +21,7 @@ const paths: Record<SocialLink['icon'], string[]> = {
     'M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',
     'M16.5 7.5l0 .01',
   ],
-}
+};
 
 export function Icon({ name, size = 22 }: { name: SocialLink['icon']; size?: number }) {
   return (
@@ -40,5 +40,5 @@ export function Icon({ name, size = 22 }: { name: SocialLink['icon']; size?: num
         <path key={d} d={d} />
       ))}
     </svg>
-  )
+  );
 }

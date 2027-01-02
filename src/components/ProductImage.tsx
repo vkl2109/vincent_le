@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState } from 'react';
 
 export function ProductImage({ src }: { src: string }) {
   const [failed, setFailed] = useState(false);
   const url = URL.parse(src);
-  if (failed || !url || url.protocol !== "https:" || url.username || url.password || url.port)
+  if (failed || !url || url.protocol !== 'https:' || url.username || url.password || url.port)
     return null;
 
   return (

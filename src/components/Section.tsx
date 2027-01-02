@@ -1,15 +1,15 @@
-import type { ReactNode } from 'react'
-import styles from './Section.module.css'
+import type { ReactNode } from 'react';
+import styles from './Section.module.css';
 
 interface SectionProps {
-  id?: string
-  title: string
-  aside?: ReactNode
-  children: ReactNode
+  id?: string;
+  title: string;
+  aside?: ReactNode;
+  children: ReactNode;
 }
 
 export function Section({ id, title, aside, children }: SectionProps) {
-  const headingId = `${id ?? title.toLowerCase().replace(/\W+/g, '-')}-heading`
+  const headingId = `${id ?? title.toLowerCase().replace(/\W+/g, '-')}-heading`;
   return (
     <section id={id} className={styles.section} aria-labelledby={headingId}>
       <div className={styles.head}>
@@ -20,5 +20,5 @@ export function Section({ id, title, aside, children }: SectionProps) {
       </div>
       {children}
     </section>
-  )
+  );
 }

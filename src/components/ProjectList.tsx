@@ -1,5 +1,5 @@
-import type { Project } from '../data/content'
-import styles from './ProjectList.module.css'
+import type { Project } from '../data/content';
+import styles from './ProjectList.module.css';
 
 export function ProjectList({ projects }: { projects: readonly Project[] }) {
   return (
@@ -31,5 +31,5 @@ export function ProjectList({ projects }: { projects: readonly Project[] }) {
         </li>
       ))}
     </ul>
-  )
+  );
 }

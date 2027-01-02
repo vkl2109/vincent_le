@@ -1,8 +1,8 @@
-import { AccountProvider } from './Account'
-import { Outlet } from '@tanstack/react-router'
-import { Header } from './Header'
-import { Footer } from './Footer'
-import styles from './Layout.module.css'
+import { AccountProvider } from './Account';
+import { Outlet } from '@tanstack/react-router';
+import { Header } from './Header';
+import { Footer } from './Footer';
+import styles from './Layout.module.css';
 
 export function Layout() {
   return (
@@ -16,8 +16,7 @@ export function Layout() {
           <Outlet />
         </main>
         <Footer />
-
       </div>
     </AccountProvider>
-  )
+  );
 }
