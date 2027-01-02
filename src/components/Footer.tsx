@@ -12,6 +12,7 @@ export function Footer() {
           <a href={`mailto:${contact.email}`}>{contact.email}</a>
           <a href={contact.phoneHref}>{contact.phoneDisplay}</a>
           <AccountButton />
+          <a href="https://auth.vincentkle.com/account" rel="noopener noreferrer" target="_blank">Manage account</a>
         </div>
         <ul className={styles.socials}>
           {socials.map((s) => (

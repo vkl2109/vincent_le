@@ -61,7 +61,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
   function act() {
     setMessage('')
-    if (state === 'guest') dialog.current?.showModal()
+    if (state === 'guest') void login()
     else confirmation.current?.showModal()
   }
 
@@ -87,6 +87,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       await signIn()
     } catch {
       setBusy(false)
+      dialog.current?.showModal()
       setMessage('Could not start sign-in. Please try again.')
     }
   }
@@ -110,7 +111,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         <button className="account-close" aria-label="Close" onClick={() => dialog.current?.close()}>×</button>
         {state === 'denied' && <>
           <p>This account does not have access.</p>
-          <p>To switch accounts, sign out at <a href="https://auth.vincentkle.com/" target="_blank" rel="noopener noreferrer">Vincent Auth</a> first.</p>
+          <p>To switch accounts, sign out at <a href="https://auth.vincentkle.com/account" target="_blank" rel="noopener noreferrer">Vincent Auth</a> first.</p>
         </>}
         {state === 'error' && <p>Could not verify your account. <button onClick={() => permission.refetch()}>Retry</button></p>}
         {message && <p role="alert">{message}</p>}

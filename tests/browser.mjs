@@ -120,10 +120,11 @@ try {
     throw Error(key);
   }
   await page.goto(origin + "/portfolio");
+  await find('footer a[href="https://auth.vincentkle.com/account"]').waitFor();
   await find('[aria-label="SandyScan links"] a[href="https://sandyscan.vercel.app/"]').waitFor();
   await page.goto(origin + "/wishlist");
   const client = "2ffef569-0972-4c39-bf14-217b9c403a9d";
-  const authorize = "https://auth.vincentkle.com/authorize";
+  const authorize = "https://auth.vincentkle.com/login";
   await page.route(authorize + "**", (route) =>
     route.fulfill({ body: "Consent" }),
   );
