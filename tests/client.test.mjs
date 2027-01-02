@@ -10,7 +10,15 @@ afterAll(() => server.close());
 import { api } from "../src/api.ts";
 import { db } from "../src/auth.ts";
 import { AccountProvider, OwnerOnly } from "../src/components/Account.tsx";
-import { MemoryRouter } from "react-router";
+import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } from "@tanstack/react-router";
+function MemoryRouter({ initialEntries = ["/"], children }) {
+  const root = createRootRoute({ component: () => children });
+  const routeTree = root.addChildren(["/", "/wishlist", "/submit"].map(path =>
+    createRoute({ getParentRoute: () => root, path })));
+  return h(RouterProvider, { router: createRouter({
+    routeTree, history: createMemoryHistory({ initialEntries }),
+  }) });
+}
 HTMLDialogElement.prototype.showModal = function () {
   this.open = true;
 };

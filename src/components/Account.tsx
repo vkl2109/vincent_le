@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { useLocation, useNavigate } from '@tanstack/react-router'
 import { ownerAccess } from "../data";
 import { db, signIn, ready } from '../auth'
 import './account.css'
@@ -72,7 +72,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     try {
       await db.auth.signOut()
       confirmation.current?.close()
-      if (wishlist) void navigate('/', { replace: true })
+      if (wishlist) void navigate({ to: '/', replace: true })
     } catch {
       leavingWishlist.current = false
       setMessage('Could not sign out. Please try again.')
@@ -106,7 +106,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       </dialog>
       <dialog ref={dialog} className="account-modal" aria-label="Sign in" onClose={() => {
         setMessage('')
-        if (wishlist && !canView) void navigate('/', { replace: true })
+        if (wishlist && !canView) void navigate({ to: '/', replace: true })
       }}>
         <button className="account-close" aria-label="Close" onClick={() => dialog.current?.close()}>×</button>
         {state === 'denied' && <>

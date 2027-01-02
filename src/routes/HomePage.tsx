@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link } from '@tanstack/react-router'
 import { featuredProjects, projects } from '../data/content'
 import { Hero } from '../components/Hero'
 import { Section } from '../components/Section'

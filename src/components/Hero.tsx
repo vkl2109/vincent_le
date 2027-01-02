@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link } from '@tanstack/react-router'
 import { contact } from '../data/content'
 import { AvatarFlip } from './AvatarFlip'
 import { TextScramble } from './TextScramble'

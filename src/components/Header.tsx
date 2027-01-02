@@ -1,6 +1,6 @@
 import { AccountButton } from './Account'
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router'
+import { Link, useLocation } from '@tanstack/react-router'
 import logo from '../assets/logo.webp'
 import styles from './Header.module.css'
 
@@ -8,9 +8,9 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <nav className={styles.nav} aria-label="Main">
       <ul>
-        <li><Link to="/#resume" onClick={onNavigate}>Résumé</Link></li>
-        <li><NavLink to="/portfolio" className={styles.navLink} onClick={onNavigate}>Projects</NavLink></li>
-        <li><NavLink to="/about" className={styles.navLink} onClick={onNavigate}>About</NavLink></li>
+        <li><Link to="/" hash="resume" onClick={onNavigate}>Résumé</Link></li>
+        <li><Link to="/portfolio" className={styles.navLink} onClick={onNavigate}>Projects</Link></li>
+        <li><Link to="/about" className={styles.navLink} onClick={onNavigate}>About</Link></li>
       </ul>
     </nav>
   )
